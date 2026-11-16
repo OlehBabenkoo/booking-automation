@@ -6,6 +6,7 @@ type ComponentTestFixture = {
   heroBannerComponent: components.HeroBannerComponent;
   languageSelectionModal: components.LanguageSelectionModal;
   searchComponent: components.SearchComponent;
+  propertyCardComponent: components.PropertyCardComponent;
 };
 
 export const componentTest = base.extend<ComponentTestFixture>({
@@ -27,5 +28,9 @@ export const componentTest = base.extend<ComponentTestFixture>({
     await use(
       isMobile ? new components.MobileSearchComponent(page) : new components.DesktopSearchComponent(page),
     );
+  },
+
+  propertyCardComponent: async ({ page, isMobile }, use) => {
+    await use(new components.PropertyCardComponent(page, isMobile));
   },
 });
