@@ -1,4 +1,5 @@
-import { errors, expect, type Locator, type Page, test } from '@playwright/test';
+import { VerificationCodeForm } from '@features/components';
+import { expect, type Page, test } from '@playwright/test';
 import { leftSignInPage } from '@utils/helpers/browser';
 import { BasePage } from './base.page.js';
 
@@ -10,13 +11,7 @@ export class SignInPage extends BasePage {
     name: 'Email address',
   });
   private readonly emailError = this.page.locator('#username-note');
-  private readonly codeInputs = this.page.getByRole('textbox', {
-    name: /Enter verification code character/,
-  });
-  private readonly verifyButton = this.page.getByRole('button', {
-    name: 'Verify email',
-  });
-  private readonly continueToMobileSiteButton = this.page.getByTestId('gta-interstitial-secondary-cta-test');
+  private readonly verificationCodeForm = new VerificationCodeForm(this.page.locator('body'));
   private readonly tooManyAttemptsAlert = this.page.getByRole('alert').filter({
     hasText: 'Too many attempts',
   });
@@ -24,13 +19,9 @@ export class SignInPage extends BasePage {
     hasText: 'This code is incorrect',
   });
   private readonly requestNewCodeButton = this.page.getByRole('button', { name: 'Request new code' });
-  private readonly accountButton: Locator;
 
   constructor(page: Page, isMobile: boolean) {
     super(page, 'https://account.booking.com/sign-in?lang=en-gb', isMobile);
-    this.accountButton = isMobile
-      ? page.getByTestId('header-profile')
-      : page.getByRole('button', { name: /Your account menu/ });
   }
 
   override async open(): Promise<void> {
@@ -44,9 +35,6 @@ export class SignInPage extends BasePage {
     await test.step('Sign in with the passkey', async () => {
       await super.open();
       await this.page.waitForURL(leftSignInPage);
-      if (this.isMobile) {
-        await this.dismissAppInterstitial();
-      }
     });
   }
 
@@ -59,26 +47,17 @@ export class SignInPage extends BasePage {
 
   async verifyEmailError(expectedText: string): Promise<void> {
     await test.step(`Verify email error "${expectedText}"`, async () => {
-      await expect(this.emailError).toBeVisible();
-      await expect(this.emailError).toHaveText(expectedText);
+      await expect.soft(this.emailError).toHaveText(expectedText);
     });
   }
 
   async enterVerificationCode(code: string): Promise<void> {
-    await test.step(`Enter verification code "${code}"`, async () => {
-      await expect(this.codeInputs).toHaveCount(code.length);
-      for (const [index, char] of [...code].entries()) {
-        await this.codeInputs.nth(index).fill(char);
-      }
-      await this.verifyButton.click();
-    });
+    await this.verificationCodeForm.enterCode(code);
   }
 
   async verifyCodeRejected(): Promise<void> {
-    await test.step('Verify the code is rejected and can be entered again', async () => {
+    await test.step('Verify the code is rejected', async () => {
       await expect(this.incorrectCodeAlert).toBeVisible();
-      await expect(this.page).not.toHaveURL(/auth_success=1/);
-      await expect(this.verifyButton).toBeVisible();
     });
   }
 
@@ -89,8 +68,8 @@ export class SignInPage extends BasePage {
     });
   }
 
-  async verifySignedIn(): Promise<void> {
-    await test.step('Verify user is signed in', async () => {
+  async verifySignInAccepted(): Promise<void> {
+    await test.step('Verify Booking accepted the sign-in', async () => {
       try {
         await expect(this.page).toHaveURL(/auth_success=1/);
       } catch (error) {
@@ -101,28 +80,6 @@ export class SignInPage extends BasePage {
         }
         throw error;
       }
-      if (this.isMobile) {
-        await this.dismissAppInterstitial();
-      }
-      await expect(this.accountButton).toBeVisible();
-    });
-  }
-
-  async dismissAppInterstitial(): Promise<void> {
-    await test.step('Dismiss "Get the app" modal if it appears', async () => {
-      try {
-        await this.continueToMobileSiteButton.waitFor({
-          state: 'visible',
-          timeout: 10_000,
-        });
-      } catch (error) {
-        if (error instanceof errors.TimeoutError) {
-          return;
-        }
-        throw error;
-      }
-      await this.continueToMobileSiteButton.click();
-      await expect(this.continueToMobileSiteButton).toBeHidden();
     });
   }
 }

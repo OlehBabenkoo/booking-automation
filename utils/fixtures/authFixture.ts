@@ -1,10 +1,9 @@
-import { existsSync } from 'node:fs';
 import { chmod, open, rename, rm, stat } from 'node:fs/promises';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { SignInPage } from '@features/pages';
 import { type APIRequest, type Browser, test as base, type FullProject } from '@playwright/test';
-import { type Account, passkeyAccount, settingsAccount, sharedAccount } from '@utils/helpers/accounts';
-import { deviceStateFile, loadPasskey, passkeyFile, sessionFile } from '@utils/helpers/authState';
+import { type Account, settingsAccount, sharedAccount, signInAccount } from '@utils/helpers/accounts';
+import { loadDeviceState, loadPasskey, sessionFile } from '@utils/helpers/authState';
 import { hideWebdriverFlag, provideWebAuthnApi } from '@utils/helpers/browser';
 import { signInWithEmailCode } from '@utils/helpers/signIn';
 
@@ -99,20 +98,23 @@ export const authFixture = savedSessionFixture(sharedAccount);
 
 export const accountSettingsFixture = savedSessionFixture(settingsAccount);
 
+export const freshSessionFixture = base.extend<{ freshSessionState: string }>({
+  freshSessionState: async ({ browser }, use, testInfo) => {
+    const account = signInAccount(testInfo.project.name);
+    const file = sessionFile(account);
+    await createSession(browser, testInfo.project.use, account, file);
+    await use(file);
+  },
+});
+
 export const passkeyFixture = base.extend({
   storageState: async ({}, use) => {
-    const account = passkeyAccount();
-    if (!existsSync(passkeyFile(account)) || !existsSync(deviceStateFile(account))) {
-      throw new Error(
-        'No passkey in .auth/: run npm run auth:passkey (CI: set PASSKEY_JSON and PASSKEY_DEVICE_JSON)',
-      );
-    }
-    await use(deviceStateFile(account));
+    await use(await loadDeviceState());
   },
   context: async ({ context }, use) => {
     await hideWebdriverFlag(context);
     await provideWebAuthnApi(context);
-    await loadPasskey(context, passkeyAccount());
+    await loadPasskey(context);
     await use(context);
   },
 });

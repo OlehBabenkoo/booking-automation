@@ -14,6 +14,10 @@ export const promoFixture = base.extend<{ dismissPromoDialogs: void }>({
         },
         { noWaitAfter: true },
       );
+      await page.addLocatorHandler(
+        page.getByTestId('gta-interstitial-secondary-cta-test'),
+        (continueButton) => continueButton.click(),
+      );
       await use();
     },
     { auto: true },

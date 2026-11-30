@@ -41,8 +41,8 @@ cp .env.example .env
 
 | Script | Description |
 |---|---|
-| `npm test` | Run all tests on all Playwright projects, except `@otp` |
-| `npm run test:otp` | Run the email-code sign-in tests (`@otp`), one at a time |
+| `npm test` | Run all tests on all Playwright projects, except `*.otp.spec.ts` |
+| `npm run test:otp` | Run only the email-code sign-in tests (`*.otp.spec.ts`), one at a time |
 | `npm run auth:passkey` | Register the passkey for the passkey test (one-off, headed) |
 | `npm run test:ui` | Run tests in Playwright UI mode |
 | `npm run tsc` | TypeScript compilation check (no emit) |
@@ -79,6 +79,7 @@ Tags are grouped by purpose:
 | `TAG.type` | `@regression` | Full regression suite: every test |
 | `TAG.area` | `@search` | Search box and search results |
 | `TAG.area` | `@language` | Language selector |
+| `TAG.area` | `@signin` | Sign-in, sign-out and passkey |
 | `TAG.owner` | `@firstname.lastname` | Author responsible for the tests, e.g. `@anna.sydoruk` |
 
 Suite, area and owner tags go on `test.describe`, `@smoke` goes on individual tests:
@@ -104,19 +105,10 @@ The manual CI run (`manual-tests.yml`) takes the same filter in its `tags` input
 
 Note: `safari-*` projects use Playwright's WebKit build, which is not real Safari.
 
-### Tags
+### Email-code tests
 
-| Tag | Meaning |
-|---|---|
-| `@otp` | Signs in with a real email code. Skipped by `npm test`; run with `npm run test:otp` |
-| `@passkey` | Signs in with the registered passkey; skipped if no passkey is registered |
-| `@FR-<FEATURE>-<NNN>` | SRS requirement the test covers, for the Traceability Matrix |
-
-Run the tests of one requirement:
-
-```bash
-npx playwright test --grep @FR-SIGNIN-002
-```
+Tests that sign in with a real email code live in `*.otp.spec.ts` files. Every run sends real emails and
+Booking rate-limits sign-ins, so `npm test` and CI skip these files; `npm run test:otp` (`OTP=1`) runs only them.
 
 ## Test Accounts and Sign-In
 
@@ -128,7 +120,7 @@ its REST API to get Booking's verification codes (`utils/helpers/deadSimpleEmail
 
 | Role | `.env` variables | Used by |
 |---|---|---|
-| Sign-in, one per project | `DSE_EMAIL_<PROJECT>` | `@otp` tests: sign in with a code, wrong code, new code, sign out |
+| Sign-in, one per project | `DSE_EMAIL_<PROJECT>` | `*.otp.spec.ts`: sign in with a code, wrong code, new code, sign out |
 | Shared session | `DSE_EMAIL_SHARED` | `authTest`: every other test that needs a signed-in user |
 | Account settings, one per project | `DSE_EMAIL_SETTINGS_<PROJECT>` | `accountSettingsTest`: tests that change account-wide data |
 | Passkey | the `chrome-desktop` sign-in account | `passkeyTest`: TC-SIGNIN-006 |
@@ -180,8 +172,8 @@ Everything lives in `.auth/` (git-ignored: it holds private keys and session coo
 | File | Content |
 |---|---|
 | `session-<account>.json` | Saved signed-in session (created and refreshed automatically) |
-| `passkey-<account>.json` | Passkey private key |
-| `device-<account>.json` | Signed-out browser state Booking needs to offer the passkey |
+| `passkey-chrome-desktop.json` | Passkey private key |
+| `device-chrome-desktop.json` | Signed-out browser state Booking needs to offer the passkey |
 
 Deleting a session file is always safe: the next run signs in again.
 
@@ -192,18 +184,16 @@ CI has no `.env` and no `.auth/`; the workflows pass the same values from the re
 
 | Kind | Names |
 |---|---|
-| Secrets | `DSE_API_KEY`, `DSE_API_KEY_SETTINGS`, `PASSKEY_JSON` (content of `.auth/passkey-chrome-desktop.json`), `PASSKEY_DEVICE_JSON` (content of `.auth/device-chrome-desktop.json`) |
-| Variables | every `DSE_EMAIL_*` from `.env.example` |
+| Secrets | `PASSKEY_JSON` (content of `.auth/passkey-chrome-desktop.json`), `PASSKEY_DEVICE_JSON` (content of `.auth/device-chrome-desktop.json`) |
 
-The workflows write the two passkey secrets to `.auth/` before the tests, so the passkey test runs the same way as locally.
-`@otp` tests are not run by the CI workflows.
+The passkey test reads these variables instead of the `.auth/` files. CI does not run `*.otp.spec.ts`, so it needs no `DSE_*` values.
 
 ### Booking quirks handled by the framework
 
 - Automated browsers get a CAPTCHA on sign-in; `hideWebdriverFlag()` hides `navigator.webdriver`.
 - Server-rendered widgets ignore clicks until React is ready; `waitForInteractive()` waits for that.
 - Marketing dialogs cover the page: `DiscountOfferModal` closes the discount offer in `BasePage.open()`,
-  `promoFixture` closes seasonal deal sheets (e.g. Black Friday) on any page.
+  `promoFixture` closes seasonal deal sheets (e.g. Black Friday) and the mobile "Get the app" screen on any page.
 
 ## Project Structure
 
@@ -224,9 +214,7 @@ booking-automation/
 ├── .auth/                       Saved sessions and passkey (git-ignored)
 ├── .github/workflows/           CI
 ├── .husky/                      Git hooks
-├── playwright.config.ts         Main configuration (excludes @otp)
-├── playwright.otp.config.ts     @otp tests, one at a time
-├── playwright.passkeys.config.ts  Passkey registration
+├── playwright.config.ts         Configuration (OTP=1: email-code tests, REGISTER_PASSKEY=1: passkey registration)
 ├── biome.json
 ├── tsconfig.json
 └── package.json

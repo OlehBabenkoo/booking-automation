@@ -9,8 +9,6 @@ export async function hideWebdriverFlag(context: BrowserContext): Promise<void> 
   });
 }
 
-// WebKit on Linux (CI) has no native WebAuthn: Playwright's stand-in reports passkeys as unsupported and the
-// response classes are missing, so Booking cannot use the passkey. Must run before context.credentials.install().
 export async function provideWebAuthnApi(context: BrowserContext): Promise<void> {
   await context.addInitScript(() => {
     const scope = globalThis as unknown as Record<string, unknown>;

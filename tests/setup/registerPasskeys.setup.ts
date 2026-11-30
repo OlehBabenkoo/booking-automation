@@ -35,13 +35,13 @@ test('Register a passkey for the passkey account', async ({
       })
       .toBe(1);
     const [passkey] = await context.credentials.get();
-    await savePasskey(account, passkey);
+    await savePasskey(passkey);
   });
 
   await test.step('Sign out and save the browser state Booking needs to offer the passkey', async () => {
     await page.goto('/');
     await new DesktopHeaderComponent(page).signOut();
-    await context.storageState({ path: deviceStateFile(account) });
-    await chmod(deviceStateFile(account), 0o600);
+    await context.storageState({ path: deviceStateFile });
+    await chmod(deviceStateFile, 0o600);
   });
 });

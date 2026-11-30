@@ -7,5 +7,5 @@ export async function signInWithEmailCode(signInPage: SignInPage, account: Accou
   const since = Date.now();
   await signInPage.submitEmail(account.email);
   await signInPage.enterVerificationCode(await getVerificationCode({ account, since }));
-  await signInPage.verifySignedIn();
+  await signInPage.verifySignInAccepted();
 }

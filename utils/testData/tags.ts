@@ -7,6 +7,7 @@ export const TAG = {
   area: {
     search: '@search',
     language: '@language',
+    signIn: '@signin',
   },
   owner: {
     annaSydoruk: '@anna.sydoruk',

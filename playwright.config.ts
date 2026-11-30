@@ -1,14 +1,22 @@
 import 'dotenv/config';
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices, type PlaywrightTestConfig } from '@playwright/test';
 import { VIEWPORT } from '@utils/viewports';
 import { rpConfig } from './rpConfig/rpConfig';
+
+const OTP_TESTS = /\.otp\.spec\.ts$/;
+
+function selectedTests(): Pick<PlaywrightTestConfig, 'testMatch' | 'testIgnore'> {
+  if (process.env.OTP) return { testMatch: OTP_TESTS };
+  if (process.env.REGISTER_PASSKEY) return { testMatch: /registerPasskeys\.setup\.ts$/ };
+  return { testIgnore: OTP_TESTS };
+}
 
 export default defineConfig({
   timeout: 60_000,
   testDir: './tests',
+  ...selectedTests(),
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  grepInvert: /@otp/,
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 1 : undefined,
   reporter: process.env.CI
