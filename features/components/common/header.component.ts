@@ -5,6 +5,8 @@ import { BaseComponent } from './base.component';
 export abstract class HeaderComponent extends BaseComponent {
   protected abstract readonly languagePickerButton: Locator;
   protected abstract readonly languageModal: Locator;
+  protected abstract readonly currencyPickerButton: Locator;
+  protected abstract readonly currencyModal: Locator;
 
   private readonly accommodationButton = this.root.locator('[id="accommodations"]');
   private readonly flightsButton = this.root.locator('[id="flights"]');
@@ -57,6 +59,21 @@ export abstract class HeaderComponent extends BaseComponent {
           await this.languagePickerButton.click();
         }
         await expect(this.languageModal).toBeVisible({ timeout: 2_000 });
+      }).toPass({ timeout: 15_000 });
+    });
+  }
+
+  async openCurrencySelectionModal(): Promise<void> {
+    await test.step('Open Currency Selection Modal', async () => {
+      // The currency picker sits next to the language picker (in the burger menu on mobile)
+      await this.revealLanguagePicker();
+
+      // After a language change Booking can ignore the first click while the page is still loading
+      await expect(async () => {
+        if (!(await this.currencyModal.isVisible())) {
+          await this.currencyPickerButton.click();
+        }
+        await expect(this.currencyModal).toBeVisible({ timeout: 2_000 });
       }).toPass({ timeout: 15_000 });
     });
   }

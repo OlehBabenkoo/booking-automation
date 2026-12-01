@@ -1,3 +1,4 @@
+import { CurrencySelectionModal } from './common/currencySelectionModal';
 import { DesktopHeaderComponent } from './common/desktopHeader.component';
 import { HeaderComponent } from './common/header.component';
 import { LanguageSelectionModal } from './common/languageSelectionModal';
@@ -9,6 +10,7 @@ import { SearchComponent } from './search';
 import { DiscountOfferModal } from './discountOfferModal';
 
 export {
+  CurrencySelectionModal,
   DesktopHeaderComponent,
   DesktopSearchComponent,
   HeaderComponent,

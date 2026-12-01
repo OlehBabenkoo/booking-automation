@@ -8,6 +8,10 @@ export class MobileHeaderComponent extends HeaderComponent {
     'header-mobile-menu-language-picker-menu-item',
   );
   protected readonly languageModal = this.page.getByTestId('header-mobile-menu-language-picker-modal');
+  protected readonly currencyPickerButton = this.burgerMenu.getByTestId(
+    'header-mobile-menu-currency-picker-menu-item',
+  );
+  protected readonly currencyModal = this.page.getByTestId('header-mobile-menu-currency-picker-modal');
 
   protected async revealLanguagePicker(): Promise<void> {
     if (!(await this.burgerMenu.isVisible())) {
