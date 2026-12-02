@@ -1,7 +1,6 @@
 import * as components from '@features/components';
 import { test as base, mergeTests } from '@playwright/test';
 import { pageTest } from './pageFixture';
-import { promoFixture } from './promoFixture';
 
 type DesktopComponentFixture = {
   headerComponent: components.DesktopHeaderComponent;
@@ -28,6 +27,6 @@ const desktopComponentTest = base.extend<DesktopComponentFixture>({
   },
 });
 
-export const test = mergeTests(desktopComponentTest, pageTest, promoFixture);
+export const test = mergeTests(desktopComponentTest, pageTest);
 
 export { expect } from '@playwright/test';
