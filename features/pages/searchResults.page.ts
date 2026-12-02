@@ -1,10 +1,16 @@
 import { expect, Locator, Page, test } from '@playwright/test';
+import { blockWithPrice, pricePattern } from '@utils/prices';
+import { PropertyPage } from './property.page';
 
 export class SearchResultsPage {
   private readonly heading: Locator;
+  private readonly propertyCards: Locator;
+  private readonly budgetFilterTitle: Locator;
 
   constructor(public readonly page: Page) {
     this.heading = this.page.getByRole('heading', { level: 1 });
+    this.propertyCards = this.page.getByTestId('property-card');
+    this.budgetFilterTitle = this.page.getByText('Your budget (per night)', { exact: true });
   }
 
   public async verifyOpened(): Promise<void> {
@@ -16,6 +22,35 @@ export class SearchResultsPage {
   public async verifyHeading(value: RegExp): Promise<void> {
     await test.step(`Verify heading matches ${value}`, async () => {
       await expect(this.heading).toHaveText(value);
+    });
+  }
+
+  public async checkPricesShownIn(symbol: string): Promise<void> {
+    await test.step(`Verify prices in the results are shown in ${symbol}`, async () => {
+      await expect(this.propertyCards.first().getByTestId('price-and-discounted-price')).toHaveText(
+        pricePattern(symbol),
+      );
+    });
+  }
+
+  public async checkBudgetFilterShownIn(symbol: string): Promise<void> {
+    await test.step(`Verify the "Your budget (per night)" filter is shown in ${symbol}`, async () => {
+      await expect(this.budgetFilterTitle).toBeVisible();
+      // The filter shows its range like "£9 – £90+"
+      await expect(blockWithPrice(this.page, this.budgetFilterTitle, symbol)).toBeVisible();
+    });
+  }
+
+  /** The property page opens in a new tab. */
+  public async openFirstProperty(): Promise<PropertyPage> {
+    return test.step('Click the name of the first property in the results', async () => {
+      const [propertyTab] = await Promise.all([
+        this.page.context().waitForEvent('page'),
+        this.propertyCards.first().getByTestId('title').click(),
+      ]);
+      await propertyTab.waitForLoadState('load');
+
+      return new PropertyPage(propertyTab);
     });
   }
 }

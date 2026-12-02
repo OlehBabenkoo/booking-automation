@@ -12,8 +12,8 @@ export class CurrencySelectionModal extends BaseComponent {
     .getByTestId(CURRENCY_MODAL_TEXTS.allGroup)
     .getByTestId('selection-item');
   // Desktop shows "Pound Sterling GBP", mobile shows "GBP Pound Sterling", so match name and code separately
-  private readonly currencyInAllCurrencies = (currency: Currency) =>
-    this.allCurrencyItems.filter({ hasText: currency.name }).filter({ hasText: currency.code });
+  private readonly currencyIn = (group: Locator, currency: Currency) =>
+    group.filter({ hasText: currency.name }).filter({ hasText: currency.code });
 
   constructor(page: Page, isMobile: boolean) {
     super(
@@ -42,7 +42,7 @@ export class CurrencySelectionModal extends BaseComponent {
   /** Precondition helper: selects the currency in the open dialog unless it is already in use, then closes the dialog. */
   async ensureCurrencyInUse(currency: Currency): Promise<void> {
     await test.step(`Make sure "${currency.name} ${currency.code}" is the currency in use`, async () => {
-      const item = this.currencyInAllCurrencies(currency);
+      const item = this.currencyIn(this.allCurrencyItems, currency);
 
       if ((await item.getAttribute('aria-pressed')) === 'true') {
         await this.closeButton.click();
@@ -50,11 +50,30 @@ export class CurrencySelectionModal extends BaseComponent {
         return;
       }
 
-      // Choosing a currency reloads the page
-      await item.click();
-      await expect(this.root).toBeHidden();
-      await this.page.waitForLoadState('load');
+      await this.selectItem(item);
     });
+  }
+
+  async selectSuggestedCurrency(currency: Currency): Promise<void> {
+    await test.step(`Select "${currency.name} ${currency.code}" in the Suggested for you group`, async () => {
+      await this.selectItem(this.currencyIn(this.suggestedCurrencyItems, currency));
+    });
+  }
+
+  /** Choosing a currency closes the dialog and reloads the page. */
+  private async selectItem(item: Locator): Promise<void> {
+    // timeOrigin changes only when the page is loaded again, so it proves the reload
+    const initialTimeOrigin = await this.page.evaluate(() => performance.timeOrigin);
+
+    await item.click();
+    await expect(this.root).toBeHidden();
+    // The dialog may close a moment before the reload starts, so wait until the new page is there
+    await expect
+      .poll(() => this.page.evaluate(() => performance.timeOrigin).catch(() => initialTimeOrigin), {
+        message: 'The page should reload after choosing a currency',
+      })
+      .not.toBe(initialTimeOrigin);
+    await this.page.waitForLoadState('load');
   }
 
   async checkTitleAndNote(): Promise<void> {
@@ -92,7 +111,7 @@ export class CurrencySelectionModal extends BaseComponent {
 
   async checkCurrencyInAllCurrenciesIsNotMarked(currency: Currency): Promise<void> {
     await test.step(`Verify "${currency.name} ${currency.code}" is in All currencies and is not marked`, async () => {
-      const item = this.currencyInAllCurrencies(currency);
+      const item = this.currencyIn(this.allCurrencyItems, currency);
       await expect(item).toHaveCount(1);
       await this.checkItemIsNotMarked(item);
     });

@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { HEADER_TRANSLATIONS, type Language, MENUBAR_TRANSLATION } from '@utils/testData/languages';
+import type { Currency } from '@utils/testData/currencies';
 import { BaseComponent } from './base.component';
 
 export abstract class HeaderComponent extends BaseComponent {
@@ -75,6 +76,13 @@ export abstract class HeaderComponent extends BaseComponent {
         }
         await expect(this.currencyModal).toBeVisible({ timeout: 2_000 });
       }).toPass({ timeout: 15_000 });
+    });
+  }
+
+  async checkCurrencyInHeader(currency: Currency): Promise<void> {
+    await test.step(`Verify the header shows "${currency.code}"`, async () => {
+      await this.revealLanguagePicker();
+      await expect(this.currencyPickerButton).toContainText(currency.code);
     });
   }
 }

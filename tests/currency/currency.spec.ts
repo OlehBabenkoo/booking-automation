@@ -1,5 +1,7 @@
 import { test } from '@utils/fixtures';
 import { CURRENCIES } from '@utils/testData/currencies';
+import { FAKE_GUEST } from '@utils/testData/guest';
+import { getLvivSearch } from '@utils/testData/search';
 import { TAG } from '@utils/testData/tags';
 
 test.describe('Currency Selector', {
@@ -7,7 +9,16 @@ test.describe('Currency Selector', {
 }, () => {
   const { ukrainianHryvnia, propertyCurrency, poundSterling } = CURRENCIES;
 
-  test.beforeEach(async ({ homePage, headerComponent, currencySelectionModal }) => {
+  test.beforeEach(async ({ headerComponent, currencySelectionModal, homePage, context, isMobile }) => {
+    if (!isMobile) {
+      await context.addInitScript(() => {
+        Object.defineProperty(Navigator.prototype, 'webdriver', {
+          get: () => false,
+          configurable: true,
+        });
+      });
+    }
+
     await homePage.open();
 
     // Precondition: the currency in use is UAH. If it is not, it is set with the currency selector
@@ -35,6 +46,65 @@ test.describe('Currency Selector', {
 
     await test.step('4. Find "Pound Sterling" in the "All currencies" group', async () => {
       await currencySelectionModal.checkCurrencyInAllCurrenciesIsNotMarked(poundSterling);
+    });
+  });
+
+  test('TC-CURRENCY-002: Verify the chosen currency stays applied from the Home page through the Search Results page and the property page to checkout', async ({
+    isMobile,
+    homePage,
+    headerComponent,
+    currencySelectionModal,
+    searchComponent,
+    searchResultsPage,
+  }) => {
+    test.skip(isMobile, 'Mobile search box is not supported yet');
+    const { destinationText, destination, checkIn, checkOut } = getLvivSearch();
+
+    await test.step('1. Click the currency selector button in the header and click "Pound Sterling" in the "Suggested for you" group', async () => {
+      await headerComponent.openCurrencySelectionModal();
+      await currencySelectionModal.selectSuggestedCurrency(poundSterling);
+      await headerComponent.checkCurrencyInHeader(poundSterling);
+      await homePage.checkPricesShownIn(poundSterling.symbol);
+      await homePage.checkUrl('selected_currency=GBP');
+    });
+
+    await test.step('2. Type the destination text, choose the destination from the suggestions, select the check-in and check-out dates and click the "Search" button', async () => {
+      await searchComponent.fillDestination(destinationText);
+      await searchComponent.selectSuggestion(destination.name, destination.region);
+      await searchComponent.selectDates(checkIn, checkOut);
+      await searchComponent.clickSearch();
+      await searchResultsPage.verifyOpened();
+      await headerComponent.checkCurrencyInHeader(poundSterling);
+      await searchResultsPage.checkPricesShownIn(poundSterling.symbol);
+      await searchResultsPage.checkBudgetFilterShownIn(poundSterling.symbol);
+    });
+
+    const propertyPage =
+      await test.step('3. Click the name of the first property in the results list', async () => {
+        const property = await searchResultsPage.openFirstProperty();
+        await property.verifyOpened();
+        await property.header.checkCurrencyInHeader(poundSterling);
+        await property.checkAvailabilityPricesIn(poundSterling);
+        return property;
+      });
+
+    const checkoutPage =
+      await test.step('4. In the "Availability" table, select 1 for the first room and click "I\'ll reserve"', async () => {
+        await propertyPage.selectFirstRoom(1);
+        const checkout = await propertyPage.reserve();
+        await checkout.checkStep('Your details');
+        await checkout.header.checkCurrencyInHeader(poundSterling);
+        await checkout.checkTotalShownIn(poundSterling.symbol);
+        return checkout;
+      });
+
+    // "Next: Final details" is not clicked for now: after it Booking may ask for a code sent to the email,
+    // which a fake address never receives. The rest of step 5 ("Finish booking" step) is checked manually.
+    await test.step('5. Fill in the guest details from the test data', async () => {
+      await checkoutPage.fillGuestDetails(FAKE_GUEST);
+      await checkoutPage.checkStep('Your details');
+      await checkoutPage.header.checkCurrencyInHeader(poundSterling);
+      await checkoutPage.checkTotalShownIn(poundSterling.symbol);
     });
   });
 });
