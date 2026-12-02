@@ -30,6 +30,10 @@ export abstract class SearchComponent extends BaseComponent {
 
   protected async applyDates(): Promise<void> {}
 
+  protected destinationPlaceholder(language: Language): string {
+    return SEARCHBOX_TRANSLATIONS[language].searchBoxDestinationPlaceholderText;
+  }
+
   public async verifyDestinationValue(value: string): Promise<void> {
     await test.step(`Verify "Destination" input has "${value}" value`, async () => {
       await expect(this.destinationInput).toHaveValue(value);
@@ -109,7 +113,7 @@ export abstract class SearchComponent extends BaseComponent {
       await this.checkDatesTranslation(language);
       await expect(this.destinationInput).toHaveAttribute(
         'placeholder',
-        texts.searchBoxDestinationPlaceholderText,
+        this.destinationPlaceholder(language),
       );
     });
   }

@@ -1,5 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
 import { type TestDate, toDateRangePattern } from '@utils/dates';
+import { waitForInteractive } from '@utils/helpers/browser';
 import { type Language, SEARCHBOX_TRANSLATIONS } from '@utils/testData/languages';
 import { SearchComponent } from './search';
 
@@ -30,6 +31,10 @@ export class MobileSearchComponent extends SearchComponent {
     await expect(this.datesButton).toHaveAccessibleName(SEARCHBOX_TRANSLATIONS[language].searchBoxDatesTitle);
   }
 
+  protected override destinationPlaceholder(language: Language): string {
+    return SEARCHBOX_TRANSLATIONS[language].searchBoxMobileDestinationPlaceholderText;
+  }
+
   protected override async applyDates(): Promise<void> {
     await this.datesDoneButton.click();
     await expect(this.datePicker).toBeHidden();
@@ -37,9 +42,7 @@ export class MobileSearchComponent extends SearchComponent {
 
   public async fillDestination(value: string): Promise<void> {
     await test.step(`Fill in "Destination" input with "${value}" value`, async () => {
-      await this.page.waitForFunction(
-        () => history.state?.__webShellSearchBoxAutocompleteActive !== undefined,
-      );
+      await waitForInteractive(this.destinationContainer);
       await this.destinationContainer.click();
       await this.destinationSheetInput.fill(value);
     });
