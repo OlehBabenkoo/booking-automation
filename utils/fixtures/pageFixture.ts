@@ -7,6 +7,7 @@ type PageTestFixture = {
   homePage: pages.HomePage;
   searchResultsPage: pages.SearchResultsPage;
   layout: Layout;
+  closePromoSheet: void;
 };
 
 export const pageTest = base.extend<PageTestFixture>({
@@ -21,4 +22,19 @@ export const pageTest = base.extend<PageTestFixture>({
   layout: async ({ isMobile }, use) => {
     await use(isMobile ? 'mobile' : 'desktop');
   },
+
+  // Booking shows seasonal promo sheets (Black Friday, Christmas, ...) that block clicks.
+  // They share one container and close button, so this closes any of them whenever one appears.
+  closePromoSheet: [
+    async ({ page }, use) => {
+      const promoSheet = page.getByTestId('context-sheet-cont');
+
+      await page.addLocatorHandler(promoSheet, async () => {
+        // dispatchEvent, not click: on desktop the discount modal can cover the sheet and catch a real click
+        await promoSheet.getByRole('button', { name: 'Close sheet' }).dispatchEvent('click');
+      });
+      await use();
+    },
+    { auto: true },
+  ],
 });
