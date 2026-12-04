@@ -1,4 +1,5 @@
-import { test } from '@utils/fixtures';
+import { test } from '@utils/fixtures/desktop';
+import { hideWebdriverFlag } from '@utils/helpers/browser';
 import { CURRENCIES } from '@utils/testData/currencies';
 import { FAKE_GUEST } from '@utils/testData/guest';
 import { getLvivSearch } from '@utils/testData/search';
@@ -9,16 +10,8 @@ test.describe('Currency Selector', {
 }, () => {
   const { ukrainianHryvnia, propertyCurrency, poundSterling } = CURRENCIES;
 
-  test.beforeEach(async ({ headerComponent, currencySelectionModal, homePage, context, isMobile }) => {
-    if (!isMobile) {
-      await context.addInitScript(() => {
-        Object.defineProperty(Navigator.prototype, 'webdriver', {
-          get: () => false,
-          configurable: true,
-        });
-      });
-    }
-
+  test.beforeEach(async ({ headerComponent, currencySelectionModal, homePage, context }) => {
+    await hideWebdriverFlag(context);
     await homePage.open();
 
     // Precondition: the currency in use is UAH. If it is not, it is set with the currency selector
@@ -50,14 +43,12 @@ test.describe('Currency Selector', {
   });
 
   test('TC-CURRENCY-002: Verify the chosen currency stays applied from the Home page through the Search Results page and the property page to checkout', async ({
-    isMobile,
     homePage,
     headerComponent,
     currencySelectionModal,
     searchComponent,
     searchResultsPage,
   }) => {
-    test.skip(isMobile, 'Mobile search box is not supported yet');
     // The flow goes through 4 pages of the live site and often takes longer than the default 60 s
     test.slow();
     const { destinationText, destination, checkIn, checkOut } = getLvivSearch();

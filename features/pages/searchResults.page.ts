@@ -6,14 +6,12 @@ export class SearchResultsPage {
   private readonly heading: Locator;
   private readonly propertyCards: Locator;
   private readonly searchSummary: Locator;
-  private readonly propertyCards: Locator;
   private readonly budgetFilterTitle: Locator;
 
   constructor(public readonly page: Page) {
     this.heading = this.page.getByRole('heading', { level: 1 });
     this.propertyCards = this.page.getByTestId('property-card');
     this.searchSummary = this.page.getByTestId('sb-minified');
-    this.propertyCards = this.page.getByTestId('property-card');
     this.budgetFilterTitle = this.page.getByText('Your budget (per night)', { exact: true });
   }
 
