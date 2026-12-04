@@ -2,10 +2,26 @@ import { expect, Page, test } from '@playwright/test';
 import { BaseComponent } from './common/base.component';
 
 export class RoomTableComponent extends BaseComponent {
-  // Native <select>: options are rendered by the browser, so they are picked via selectOption, not clicked
   private readonly selectRoomDropdown = this.root.getByTestId('select-room-trigger');
-  // No test id; js- class is Booking's own script hook and doesn't depend on the page language
   private readonly reserveButton = this.root.locator('button.js-reservation-button');
+  private readonly tableHeader = this.root.locator('.hprt-table-header').filter({ visible: true });
+  private readonly propertyTypeColumn = this.tableHeader.locator('.-first');
+  private readonly todaysPriceColumn = this.tableHeader.locator('.hprt-table-header-price');
+  private readonly roomsNumberColumn = this.tableHeader.locator('.hprt-table-header-rooms-number');
+  private readonly propertyTypeCell = this.root.getByRole('rowheader').first();
+  private readonly propertyTypeBedInfo = this.propertyTypeCell.locator('.rt-bed-type').first();
+  private readonly propertyTypeFacilityTags = this.propertyTypeCell.locator('.hprt-facilities-facility');
+  private readonly todaysPriceCell = this.root.locator('td.hprt-table-cell-price').first();
+  private readonly todaysPriceValue = this.todaysPriceCell.locator('.bui-price-display__value');
+  private readonly todaysPriceTaxesNote = this.todaysPriceCell.locator('.prd-taxes-and-fees-under-price');
+  private readonly reservationColumn = this.root.getByTestId('reservation-summary');
+  private readonly reservationColumnReserveButton = this.reservationColumn
+    .locator('button.js-reservation-button')
+    .filter({ visible: true });
+  private readonly reserveButtonNote = this.reservationColumn
+    .locator('.hprt-booking-cta-ticker__list-item')
+    .filter({ visible: true })
+    .first();
 
   constructor(page: Page) {
     super(page.locator('#hprt-form'));
@@ -18,9 +34,98 @@ export class RoomTableComponent extends BaseComponent {
     });
   }
 
+  async scrollDownToTheAvailabilityTable(): Promise<void> {
+    await test.step('Scroll down till the Availability table', async () => {
+      await this.root.scrollIntoViewIfNeeded();
+    });
+  }
+
   async clickFirstReserveButton(): Promise<void> {
     await test.step('Click the first "I\'ll reserve" button', async () => {
       await this.reserveButton.first().click();
+    });
+  }
+
+  async checkIsScrolledTo(): Promise<void> {
+    await test.step('The page scrolls down to the Availability section', async () => {
+      await expect(this.root).toBeInViewport();
+    });
+  }
+
+  async checkTableHeaderIsDisplayed(): Promise<void> {
+    await test.step('Check table header is displayed', async () => {
+      await expect(this.tableHeader).toBeVisible();
+    });
+  }
+
+  async checkPropertyTypeColumnIsDisplayed(): Promise<void> {
+    await test.step('Check property type column is displayed', async () => {
+      await expect(this.propertyTypeColumn).toBeVisible();
+    });
+  }
+
+  async checkTodaysPriceColumnIsDisplayed(): Promise<void> {
+    await test.step('Check today`s price column is displayed', async () => {
+      await expect(this.todaysPriceColumn).toBeVisible();
+    });
+  }
+
+  async checkRoomsNumberColumnIsDisplayed(): Promise<void> {
+    await test.step('Check room`s number column is displayed', async () => {
+      await expect(this.roomsNumberColumn).toBeVisible();
+    });
+  }
+
+  async checkPropertyTypeCellHasBedInfo(): Promise<void> {
+    await test.step('Check property type cell contains bed information', async () => {
+      await expect(this.propertyTypeBedInfo).toBeVisible();
+      await expect(this.propertyTypeBedInfo).not.toBeEmpty();
+    });
+  }
+
+  async checkPropertyTypeCellHasFacilityTags(): Promise<void> {
+    await test.step('Check property type cell contains facility tags', async () => {
+      await expect(this.propertyTypeFacilityTags.first()).toBeVisible();
+    });
+  }
+
+  async checkTodaysPriceCellHasPrice(): Promise<void> {
+    await test.step('Check today`s price cell contains the current price', async () => {
+      await expect(this.todaysPriceValue).toBeVisible();
+      await expect(this.todaysPriceValue).toHaveText(/\d/);
+    });
+  }
+
+  async checkTodaysPriceCellHasTaxesNote(): Promise<void> {
+    await test.step('Check today`s price cell contains the taxes and charges note', async () => {
+      await expect(this.todaysPriceTaxesNote).toBeVisible();
+      await expect(this.todaysPriceTaxesNote).not.toBeEmpty();
+    });
+  }
+
+  async checkRoomsNumberDropdownIsDisplayed(): Promise<void> {
+    await test.step('Check rooms number cell contains the quantity dropdown', async () => {
+      await expect(this.selectRoomDropdown.first()).toBeVisible();
+      await expect(this.selectRoomDropdown.first()).toHaveRole('combobox');
+    });
+  }
+
+  async checkRoomsNumberDropdownHasDefaultValue(): Promise<void> {
+    await test.step('Check rooms number dropdown has the default value "0"', async () => {
+      await expect(this.selectRoomDropdown.first()).toHaveValue('0');
+    });
+  }
+
+  async checkReserveButtonIsDisplayed(): Promise<void> {
+    await test.step('Check the last column contains the Reserve button', async () => {
+      await expect(this.reservationColumnReserveButton).toBeVisible();
+    });
+  }
+
+  async checkReserveButtonHasNote(): Promise<void> {
+    await test.step('Check the Reserve button has a note under it', async () => {
+      await expect(this.reserveButtonNote).toBeVisible();
+      await expect(this.reserveButtonNote).not.toBeEmpty();
     });
   }
 }
