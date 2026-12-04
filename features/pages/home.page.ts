@@ -36,7 +36,8 @@ export class HomePage extends BasePage {
 
   async checkPricesShownIn(symbol: string): Promise<void> {
     await test.step(`Verify prices on the Home page are shown in ${symbol}`, async () => {
-      await expect(this.page.getByText(pricePattern(symbol)).first()).toBeVisible();
+      // After the reload the price blocks load later than the page itself, slowest in WebKit on CI
+      await expect(this.page.getByText(pricePattern(symbol)).first()).toBeVisible({ timeout: 15_000 });
     });
   }
 }

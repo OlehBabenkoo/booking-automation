@@ -69,13 +69,15 @@ export abstract class HeaderComponent extends BaseComponent {
       // The currency picker sits next to the language picker (in the burger menu on mobile)
       await this.revealLanguagePicker();
 
-      // After a language change Booking can ignore the first click while the page is still loading
+      // Booking can ignore the first click while the page is still loading, so the click is retried.
+      // The dialog can take a few seconds to open (WebKit on CI): a retry too early would click the
+      // button again and close it, so each try waits up to 5 s.
       await expect(async () => {
         if (!(await this.currencyModal.isVisible())) {
           await this.currencyPickerButton.click();
         }
-        await expect(this.currencyModal).toBeVisible({ timeout: 2_000 });
-      }).toPass({ timeout: 15_000 });
+        await expect(this.currencyModal).toBeVisible({ timeout: 5_000 });
+      }).toPass({ timeout: 20_000 });
     });
   }
 

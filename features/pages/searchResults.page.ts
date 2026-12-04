@@ -50,9 +50,12 @@ export class SearchResultsPage {
 
   public async checkPricesShownIn(symbol: string): Promise<void> {
     await test.step(`Verify prices in the results are shown in ${symbol}`, async () => {
-      await expect(this.propertyCards.first().getByTestId('price-and-discounted-price')).toHaveText(
-        pricePattern(symbol),
-      );
+      // A discounted card shows two prices (the old one crossed out and the new one); both are checked
+      const prices = this.propertyCards.first().getByTestId('price-and-discounted-price');
+      await expect(prices.first()).toBeVisible();
+      for (const price of await prices.all()) {
+        await expect(price).toHaveText(pricePattern(symbol));
+      }
     });
   }
 
