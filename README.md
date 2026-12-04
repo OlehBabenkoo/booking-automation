@@ -58,6 +58,8 @@ BASE_URL=<url-of-the-application-under-test>
 | `safari-desktop` | Desktop Safari (WebKit) | 1920×1080 |
 | `safari-mobile` | iPhone XR (WebKit) | 414×896 (device native) |
 
+Desktop and mobile tests are written separately: `*-desktop` projects run `tests/desktop/`, `*-mobile` projects run `tests/mobile/`.
+
 Run a single project:
 
 ```bash
@@ -105,7 +107,8 @@ Note: `safari-*` projects use Playwright's WebKit build, which is not real Safar
 
 ```
 booking-automation/
-├── tests/e2e/               Automated tests
+├── tests/desktop/           Desktop tests
+├── tests/mobile/            Mobile tests
 ├── utils/                   Shared helpers (viewports)
 ├── .husky/                  Git hooks
 ├── biome.json               Biome configuration

@@ -1,5 +1,4 @@
-import { DesktopHeaderComponent } from '@features/components';
-import { test } from '@utils/fixtures';
+import { test } from '@utils/fixtures/mobile';
 import { LANGUAGES } from '@utils/testData/languages';
 import { TAG } from '@utils/testData/tags';
 
@@ -60,10 +59,6 @@ test.describe('Language Selector', {
 
     await test.step('3. Check the texts of the header and the search form', async () => {
       await headerComponent.checkLanguageInHeader(ukrainian.code);
-      // The registration bar is shown only in the desktop header
-      if (headerComponent instanceof DesktopHeaderComponent) {
-        await headerComponent.checkRegistrationTranslation(ukrainian.code);
-      }
       await headerComponent.checkMenubarTranslations(ukrainian.code);
       await searchComponent.checkSearchBoxTranslations(ukrainian.code);
     });

@@ -5,7 +5,6 @@ import { rpConfig } from './rpConfig/rpConfig';
 
 export default defineConfig({
   timeout: 60_000,
-  testDir: './tests',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
@@ -28,6 +27,7 @@ export default defineConfig({
   projects: [
     {
       name: 'chrome-desktop',
+      testDir: './tests/desktop',
       use: {
         ...devices['Desktop Chrome'],
         channel: 'chrome',
@@ -36,6 +36,7 @@ export default defineConfig({
     },
     {
       name: 'chrome-mobile',
+      testDir: './tests/mobile',
       use: {
         ...devices['Pixel 7'],
         channel: 'chrome',
@@ -43,6 +44,7 @@ export default defineConfig({
     },
     {
       name: 'safari-desktop',
+      testDir: './tests/desktop',
       timeout: 70_000, // Booking renders slowly in WebKit
       use: {
         ...devices['Desktop Safari'],
@@ -51,6 +53,7 @@ export default defineConfig({
     },
     {
       name: 'safari-mobile',
+      testDir: './tests/mobile',
       timeout: 70_000, // Booking renders slowly in WebKit
       use: {
         ...devices['iPhone XR'],

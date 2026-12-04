@@ -58,6 +58,8 @@ test.describe('Currency Selector', {
     searchResultsPage,
   }) => {
     test.skip(isMobile, 'Mobile search box is not supported yet');
+    // The flow goes through 4 pages of the live site and often takes longer than the default 60 s
+    test.slow();
     const { destinationText, destination, checkIn, checkOut } = getLvivSearch();
 
     await test.step('1. Click the currency selector button in the header and click "Pound Sterling" in the "Suggested for you" group', async () => {
@@ -98,11 +100,11 @@ test.describe('Currency Selector', {
         return checkout;
       });
 
-    // "Next: Final details" is not clicked for now: after it Booking may ask for a code sent to the email,
-    // which a fake address never receives. The rest of step 5 ("Finish booking" step) is checked manually.
-    await test.step('5. Fill in the guest details from the test data', async () => {
+    // "Next: Final details" opens the "Finish booking" step. "Complete booking" is never clicked: no real booking is made
+    await test.step('5. Fill in the guest details from the test data and click "Next: Final details"', async () => {
       await checkoutPage.fillGuestDetails(FAKE_GUEST);
-      await checkoutPage.checkStep('Your details');
+      await checkoutPage.goToFinalDetails();
+      await checkoutPage.checkStep('Finish booking');
       await checkoutPage.header.checkCurrencyInHeader(poundSterling);
       await checkoutPage.checkTotalShownIn(poundSterling.symbol);
     });
