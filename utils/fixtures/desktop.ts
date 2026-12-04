@@ -3,6 +3,7 @@ import { test as base, mergeTests } from '@playwright/test';
 import { pageTest } from './pageFixture';
 
 type DesktopComponentFixture = {
+  currencySelectionModal: components.CurrencySelectionModal;
   headerComponent: components.DesktopHeaderComponent;
   heroBannerComponent: components.HeroBannerComponent;
   languageSelectionModal: components.LanguageSelectionModal;
@@ -10,6 +11,10 @@ type DesktopComponentFixture = {
 };
 
 const desktopComponentTest = base.extend<DesktopComponentFixture>({
+  currencySelectionModal: async ({ page }, use) => {
+    await use(new components.CurrencySelectionModal(page, false));
+  },
+
   headerComponent: async ({ page }, use) => {
     await use(new components.DesktopHeaderComponent(page));
   },

@@ -1,0 +1,119 @@
+import { expect, Locator, Page, test } from '@playwright/test';
+import { DesktopHeaderComponent } from '@features/components';
+import { blockWithPrice } from '@utils/prices';
+import type { Guest } from '@utils/testData/guest';
+
+type CheckoutStep = 'Your details' | 'Finish booking';
+
+/** Checkout (book.html). Opened from the property page; desktop layout only for now. */
+export class CheckoutPage {
+  readonly header: DesktopHeaderComponent;
+  private readonly currentStep: Locator;
+  private readonly priceSummaryTitle: Locator;
+  private readonly phoneNumberInput: Locator;
+  private readonly completeBookingButton: Locator;
+
+  constructor(public readonly page: Page) {
+    this.header = new DesktopHeaderComponent(page);
+    this.currentStep = this.page.locator('[aria-current="step"]');
+    this.priceSummaryTitle = this.page.getByText('Your price summary', { exact: true });
+    this.phoneNumberInput = this.page.getByRole('textbox', { name: /^Phone number/ });
+    // Matched by its visible text: the accessible name also picks up the hidden "Loading" spinner label.
+    // Only checked for visibility, never clicked
+    this.completeBookingButton = this.page.getByRole('button').filter({ hasText: 'Complete booking' });
+  }
+
+  /**
+   * "Your details" is marked as the current step (aria-current). The "Finish booking" page has no such mark,
+   * so it is recognised by its "Complete booking" button.
+   */
+  private stepMarker(step: CheckoutStep): Locator {
+    return step === 'Finish booking'
+      ? this.completeBookingButton
+      : this.currentStep.filter({ hasText: step });
+  }
+
+  async checkStep(step: CheckoutStep): Promise<void> {
+    await test.step(`Verify the checkout is on the "${step}" step`, async () => {
+      await expect(this.page).toHaveURL(/\/book\.html/);
+      await expect(this.stepMarker(step)).toBeVisible();
+    });
+  }
+
+  async checkTotalShownIn(symbol: string): Promise<void> {
+    await test.step(`Verify the total in "Your price summary" is shown in ${symbol}`, async () => {
+      await expect(this.priceSummaryTitle).toBeVisible();
+      // The total line is "Total £110.92", or "Price £97.96" when the summary also lists "Original price"
+      // and discounts. Other lines ("Original price", "Price information") do not match the exact label.
+      const totalLabel = this.page.getByText(/^(Total|Price)$/);
+      const totalLine = blockWithPrice(this.page, totalLabel, symbol);
+      await expect(totalLine).toBeVisible();
+    });
+  }
+
+  async fillGuestDetails(guest: Guest): Promise<void> {
+    await test.step('Fill in the guest details', async () => {
+      await this.page.getByLabel(/^First name/).fill(guest.firstName);
+      await this.page.getByLabel(/^Last name/).fill(guest.lastName);
+      await this.page.getByLabel(/^Email address/).fill(guest.email);
+      await this.selectPhoneDialCode(guest.phone.dialCode);
+      await this.phoneNumberInput.fill(guest.phone.number);
+    });
+  }
+
+  async goToFinalDetails(): Promise<void> {
+    await test.step('Click "Next: Final details"', async () => {
+      const nextButton = this.page.getByRole('button', { name: /Next: Final details/ });
+      const completeBookingButton = this.stepMarker('Finish booking');
+      // After "Next" Booking may show one of two pop-ups offering a code sent to the email:
+      // "Verify your email address" with "Not now", or "Save instantly with the members-only price"
+      // with "Skip members-only price". Either is closed with its own skip link. The pop-up content
+      // may be inside an iframe, so the link is searched both on the page and in the dialog's frame.
+      const skipText = /^(Not now|Skip members-only price)$/;
+      const skipLinks = [
+        this.page.getByText(skipText),
+        this.page.getByRole('dialog').locator('iframe').contentFrame().getByText(skipText),
+      ];
+
+      const dialog = this.page.getByRole('dialog');
+      let popupSkipped = false;
+
+      await nextButton.click();
+      await expect(async () => {
+        // After the skip Booking sometimes goes on to "Finish booking" by itself and sometimes stays on
+        // "Your details". "Next" is clicked again only on a later try, once the pop-up is gone and the page
+        // has not moved on, and with a short timeout, so a click on a page that is navigating away cannot hang.
+        if (popupSkipped && !(await dialog.isVisible()) && (await nextButton.isVisible())) {
+          await nextButton.click({ timeout: 5_000 });
+        }
+        for (const skipLink of skipLinks) {
+          if (await skipLink.first().isVisible()) {
+            await skipLink.first().click({ timeout: 5_000 });
+            popupSkipped = true;
+          }
+        }
+        await expect(completeBookingButton).toBeVisible({ timeout: 5_000 });
+      }).toPass({ timeout: 45_000 });
+    });
+  }
+
+  /**
+   * The country code ("UA +380") is a separate dropdown next to the phone field. Booking presets it from the
+   * visitor's location (e.g. US +1 on CI runners), so it is chosen explicitly.
+   */
+  private async selectPhoneDialCode(dialCode: string): Promise<void> {
+    const dialCodeSelect = this.page
+      .locator('div', { has: this.phoneNumberInput })
+      .filter({ has: this.page.locator('select') })
+      .last()
+      .locator('select');
+    const option = dialCodeSelect.locator('option', { hasText: dialCode }).first();
+
+    // Always selected, even when the dropdown already shows this code
+    await test.step(`Select the "${dialCode}" phone country code`, async () => {
+      const value = await option.getAttribute('value');
+      await dialCodeSelect.selectOption(value ?? (await option.innerText()));
+      await expect(dialCodeSelect.locator('option:checked')).toContainText(dialCode);
+    });
+  }
+}

@@ -7,11 +7,13 @@ export const TAG = {
   area: {
     search: '@search',
     language: '@language',
+    currency: '@currency',
   },
   owner: {
     annaSydoruk: '@anna.sydoruk',
     serhiiHoncharuk: '@serhii.honcharuk',
     dmytroAtchalko: '@dmytro.atchalko',
     olehBabenko: '@oleh.babenko',
+    marynaAzhazh: '@maryna.azhazh',
   },
 } as const;

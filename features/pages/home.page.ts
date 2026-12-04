@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import type { Language } from '@utils/testData/languages';
+import { pricePattern } from '@utils/prices';
 import { BasePage } from './base.page.js';
 
 export class HomePage extends BasePage {
@@ -30,6 +31,13 @@ export class HomePage extends BasePage {
       if (!this.isLanguageSet(language)) {
         await super.open(url);
       }
+    });
+  }
+
+  async checkPricesShownIn(symbol: string): Promise<void> {
+    await test.step(`Verify prices on the Home page are shown in ${symbol}`, async () => {
+      // After the reload the price blocks load later than the page itself, slowest in WebKit on CI
+      await expect(this.page.getByText(pricePattern(symbol)).first()).toBeVisible({ timeout: 15_000 });
     });
   }
 }
