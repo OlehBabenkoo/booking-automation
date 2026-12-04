@@ -85,6 +85,7 @@ export const SEARCHBOX_TRANSLATIONS = {
   'en-us': {
     searchBoxDestinationTitle: /^(Enter destination|Search in your own words)$/,
     searchBoxDestinationPlaceholderText: 'Where are you going?',
+    searchBoxMobileDestinationPlaceholderText: 'Around current location',
     searchBoxDates: 'Select datesCheck-in date — Check-out date',
     searchBoxDatesTitle: 'Select dates',
     searchBoxOccupancyTitle: 'Select occupancy2 adults · 0 children · 1 room',
@@ -93,6 +94,7 @@ export const SEARCHBOX_TRANSLATIONS = {
   uk: {
     searchBoxDestinationTitle: 'Введіть напрямок',
     searchBoxDestinationPlaceholderText: 'Куди ви вирушаєте?',
+    searchBoxMobileDestinationPlaceholderText: 'Неподалік від поточного розташування',
     searchBoxDates: 'Виберіть датиДата заїзду — Дата виїзду',
     searchBoxDatesTitle: 'Виберіть дати',
     searchBoxOccupancyTitle: 'Виберіть місткість2 дорослих · 0 дітей · 1 номер',
@@ -101,6 +103,7 @@ export const SEARCHBOX_TRANSLATIONS = {
   'en-gb': {
     searchBoxDestinationTitle: /^(Enter destination|Search in your own words)$/,
     searchBoxDestinationPlaceholderText: 'Where are you going?',
+    searchBoxMobileDestinationPlaceholderText: 'Around current location',
     searchBoxDates: 'Select datesCheck-in date — Check-out date',
     searchBoxDatesTitle: 'Select dates',
     searchBoxOccupancyTitle: 'Select occupancy2 adults · 0 children · 1 room',
@@ -111,6 +114,7 @@ export const SEARCHBOX_TRANSLATIONS = {
   {
     searchBoxDestinationTitle: string | RegExp;
     searchBoxDestinationPlaceholderText: string;
+    searchBoxMobileDestinationPlaceholderText: string;
     searchBoxDates: string;
     searchBoxDatesTitle: string;
     searchBoxOccupancyTitle: string;

@@ -1,22 +1,17 @@
-import { test } from '@utils/fixtures';
+import { test } from '@utils/fixtures/desktop';
+import { hideWebdriverFlag } from '@utils/helpers/browser';
 import { formatOccupancy, getLvivSearch } from '@utils/testData/search';
+import { TAG } from '@utils/testData/tags';
 
-test.describe('Search', () => {
-  test.skip(({ isMobile }) => isMobile, 'Mobile search box is not supported yet');
-  test.fixme(true, 'unstable test');
-  test.fixme(
-    ({ browserName }) => browserName === 'webkit',
-    'Booking sometimes redirects search to /city/ua/lviv landing page',
-  );
-
-  test.beforeEach(async ({ homePage }) => {
+test.describe('Search', { tag: [TAG.type.regression, TAG.area.search, TAG.owner.annaSydoruk] }, () => {
+  test.beforeEach(async ({ homePage, context }) => {
+    await hideWebdriverFlag(context);
     await homePage.open();
   });
 
-  test('TC-SEARCH-001: Verify the search results match the search criteria', async ({
-    searchComponent,
-    searchResultsPage,
-  }) => {
+  test('TC-SEARCH-001: Verify the search results match the search criteria', {
+    tag: TAG.type.smoke,
+  }, async ({ searchComponent, searchResultsPage }) => {
     const { destinationText, destination, checkIn, checkOut, occupancy } = getLvivSearch();
     const occupancyText = formatOccupancy(occupancy);
 

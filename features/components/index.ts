@@ -16,6 +16,7 @@ import { ReviewsSectionComponent } from './reviewsSection.component';
 import { RoomTableComponent } from './roomTable.component';
 import { SearchComponent } from './search';
 import { UserDetailsComponent } from './userDetails.component';
+import { DiscountOfferModal } from './discountOfferModal';
 
 export {
   DesktopHeaderComponent,
@@ -36,4 +37,5 @@ export {
   RoomTableComponent,
   SearchComponent,
   UserDetailsComponent,
+  DiscountOfferModal,
 };
