@@ -5,9 +5,6 @@ import { BaseComponent } from './common/base.component';
 export class PropertyCardComponent extends BaseComponent {
   private readonly seeAvailabilityButton = this.root.getByTestId('availability-cta-btn');
   private readonly propertyCardTitle = this.root.getByTestId('title');
-  private readonly zolotiyLevPropertyCardTitle = this.propertyCardTitle.filter({
-    hasText: 'Золотий Лев',
-  });
 
   constructor(
     page: Page,
@@ -22,26 +19,24 @@ export class PropertyCardComponent extends BaseComponent {
     });
   }
 
-  async clickZolotiyLevPropertyCardTitle(): Promise<AccommodationPage> {
-    return test.step('Click the "Золотий Лев" property card title', async () => {
-      return this.openAccommodationFromTitle(this.zolotiyLevPropertyCardTitle);
+  async clickPropertyCardTitleWithName(name: string): Promise<AccommodationPage> {
+    return test.step(`Click the "${name}" property card title`, async () => {
+      return this.openAccommodationFromTitle(this.propertyCardTitle.filter({ hasText: name }));
     });
   }
 
-  // Desktop opens the property in a new tab, mobile in the same tab.
+  // Depending on the browser, the property opens in a new tab (desktop, iOS Safari) or in the same tab (Android Chrome),
+  // so whichever happens first is used.
   private async openAccommodationFromTitle(title: Locator): Promise<AccommodationPage> {
     const page = this.root.page();
+    const accommodationTab = Promise.race([
+      page.waitForEvent('popup'),
+      page.waitForURL(/\/hotel\//).then(() => page),
+    ]);
 
-    if (this.isMobile) {
-      await title.click();
-      await page.waitForURL(/\/hotel\//, { waitUntil: 'domcontentloaded' });
-      return new AccommodationPage(page, this.isMobile);
-    }
-
-    const popupPromise = page.waitForEvent('popup');
     await title.click();
-    const newPage = await popupPromise;
-    await newPage.waitForLoadState('domcontentloaded');
-    return new AccommodationPage(newPage, this.isMobile);
+    const tab = await accommodationTab;
+    await tab.waitForURL(/\/hotel\//, { waitUntil: 'domcontentloaded' });
+    return new AccommodationPage(tab, this.isMobile);
   }
 }

@@ -50,7 +50,7 @@ export const getZvenyhorodkaSearch = () => ({
   checkIn: daysFromToday(30),
   checkOut: daysFromToday(32),
   occupancy: { adults: 1, children: 0, rooms: 1 } satisfies Occupancy,
-  propertyName: 'Золотий Лев',
+  propertyName: 'Home Aparts for us',
 });
 
 export type SearchData = ReturnType<typeof getLvivSearch>;

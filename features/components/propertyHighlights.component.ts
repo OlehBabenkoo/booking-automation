@@ -9,7 +9,11 @@ export class PropertyHighlightsComponent extends BaseComponent {
 
   async scrollDownToThePropertyHighlightsComponent(): Promise<void> {
     await test.step('Scroll down to the Property highlights component', async () => {
-      await this.root.scrollIntoViewIfNeeded();
+      // The block can be re-rendered while the page loads ("Element is not attached to the DOM"), so retry the scroll
+      await expect(async () => {
+        await this.root.scrollIntoViewIfNeeded({ timeout: 5000 });
+        await expect(this.root).toBeInViewport({ timeout: 2000 });
+      }).toPass();
     });
   }
 
@@ -21,10 +25,6 @@ export class PropertyHighlightsComponent extends BaseComponent {
   async checkPropertyHighlightsCardsAreDisplayed(): Promise<void> {
     await test.step('Check property highlights cards are displayed', async () => {
       await expect(this.propertyHighlightsCards.first()).toBeVisible();
-      // const cards = await this.propertyHighlightsCards.all();
-      // for (const card of cards) {
-      //     await expect(card).toBeVisible();
-      // }
     });
   }
 

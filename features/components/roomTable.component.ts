@@ -9,8 +9,10 @@ export class RoomTableComponent extends BaseComponent {
   private readonly todaysPriceColumn = this.tableHeader.locator('.hprt-table-header-price');
   private readonly roomsNumberColumn = this.tableHeader.locator('.hprt-table-header-rooms-number');
   private readonly propertyTypeCell = this.root.getByRole('rowheader').first();
-  private readonly propertyTypeBedInfo = this.propertyTypeCell.locator('.rt-bed-type').first();
-  private readonly propertyTypeFacilityTags = this.propertyTypeCell.locator('.hprt-facilities-facility');
+  private readonly propertyTypeBedInfo = this.propertyTypeCell.locator('.hprt-roomtype-bed').first();
+  private readonly propertyTypeFacilityTags = this.propertyTypeCell
+    .locator('.hprt-facilities-facility')
+    .filter({ visible: true });
   private readonly todaysPriceCell = this.root.locator('td.hprt-table-cell-price').first();
   private readonly todaysPriceValue = this.todaysPriceCell.locator('.bui-price-display__value');
   private readonly todaysPriceTaxesNote = this.todaysPriceCell.locator('.prd-taxes-and-fees-under-price');

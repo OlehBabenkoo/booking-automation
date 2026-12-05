@@ -58,6 +58,13 @@ export class AccommodationPage {
     this.propertyHighlightsComponent = new PropertyHighlightsComponent(page);
   }
 
+  // Usually the page is reached from a property card; opening by URL is for tests that don't depend on availability
+  async open(path: string): Promise<void> {
+    await test.step(`Open the accommodation page "${path}"`, async () => {
+      await this.page.goto(path);
+    });
+  }
+
   // TODO: remove once storage state with cookie consent is in place (chore/storage-state).
   // The EU cookie banner covers the bottom of the page (e.g. gallery thumbnails) and isn't shown on the US CI runner,
   // so it's declined only if and when it gets in the way, instead of waiting for it.

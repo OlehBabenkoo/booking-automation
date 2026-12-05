@@ -14,10 +14,7 @@ export class SearchResultsPage {
   private readonly propertyCards: Locator;
   private readonly searchSummary: Locator;
 
-  constructor(
-    public readonly page: Page,
-    private readonly isMobile: boolean,
-  ) {
+  constructor(public readonly page: Page) {
     this.heading = this.page.getByRole('heading', { level: 1 });
     this.propertyCards = this.page.getByTestId('property-card');
     this.searchSummary = this.page.getByTestId('sb-minified');
@@ -54,8 +51,6 @@ export class SearchResultsPage {
   }
 
   public async verifyHeading(value: RegExp): Promise<void> {
-    // Mobile SRP has no h1 with the results count
-    if (this.isMobile) return;
     await test.step(`Verify heading matches ${value}`, async () => {
       await expect(this.heading).toHaveText(value);
     });

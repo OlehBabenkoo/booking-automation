@@ -10,7 +10,8 @@ export class ReviewsSectionComponent extends BaseComponent {
   private readonly reviewScore = this.root.getByTestId('review-score-component');
   private readonly reviewScoreValue = this.reviewScore.getByText(/^\d+[.,]\d$/);
   private readonly reviewScoreWord = this.reviewScore.getByText(/^[\p{L}\s]+$/u);
-  private readonly reviewsCount = this.reviewScore.getByText(/^\W*\d+\s+\p{L}+$/u);
+  // The count may have a thousands separator, e.g. "· 2,167 reviews"
+  private readonly reviewsCount = this.reviewScore.getByText(/^\W*\d[\d,.\s]*\s\p{L}+$/u);
   // Desktop only; the carousel has no test id, so it's found by its accessible name
   private readonly guestsLovedMostCarousel = this.root.getByRole('region', {
     name: 'See what guests loved the most',

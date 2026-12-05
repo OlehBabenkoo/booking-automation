@@ -95,12 +95,6 @@ export class GalleryModalComponent extends BaseComponent {
     });
   }
 
-  async checkPhotoCounterIsHidden(): Promise<void> {
-    await test.step('Photo counter is hidden', async () => {
-      await expect(this.photoCounter).not.toBeVisible();
-    });
-  }
-
   async clickReserveNowButton(): Promise<void> {
     await test.step('Click Reserve now Button', async () => {
       await this.reserveNowButton.click();
