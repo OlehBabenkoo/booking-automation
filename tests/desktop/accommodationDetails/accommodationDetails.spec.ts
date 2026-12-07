@@ -1,5 +1,6 @@
 import { test } from '@utils/fixtures/desktop';
 import { TAG } from '@utils/testData/tags';
+import { hideWebdriverFlag } from '@utils/helpers/browser';
 import { AccommodationPage } from '@features/pages';
 import { getZvenyhorodkaSearch } from '@utils/testData/search';
 import { PROPERTY_WITH_REVIEWS, REVIEW_CATEGORIES } from '@utils/testData/reviews';
@@ -10,6 +11,11 @@ test.describe('Accommodation details tests', {
   test.slow();
 
   let accommodationPage: AccommodationPage;
+
+  // Without it Booking detects automation and serves a search results page that ignores the URL search params
+  test.beforeEach(async ({ context }) => {
+    await hideWebdriverFlag(context);
+  });
 
   test.describe('Test property', () => {
     const testProperty = getZvenyhorodkaSearch();
