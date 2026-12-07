@@ -1,7 +1,8 @@
-import { test } from '@utils/fixtures';
+import { test } from '@utils/fixtures/mobile';
 import { signInAccount } from '@utils/helpers/accounts';
 import { hideWebdriverFlag } from '@utils/helpers/browser';
 import { getVerificationCode } from '@utils/helpers/deadSimpleEmail';
+import { signInWithEmailCode } from '@utils/helpers/signIn';
 import { TAG } from '@utils/testData/tags';
 
 test.describe('Sign In with a verification code', {
@@ -98,10 +99,10 @@ test.describe('Sign In with a verification code', {
 
 test.describe('Sign Out', { tag: [TAG.type.regression, TAG.area.signIn, TAG.owner.annaSydoruk] }, () => {
   test.slow();
-  test.use({ storageState: ({ freshSessionState }, use) => use(freshSessionState) });
 
-  test.beforeEach(async ({ context }) => {
+  test.beforeEach(async ({ context, signInPage }, testInfo) => {
     await hideWebdriverFlag(context);
+    await signInWithEmailCode(signInPage, signInAccount(testInfo.project.name));
   });
 
   test('TC-SIGNIN-005: Signed-in user can sign out, ending the session', async ({

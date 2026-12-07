@@ -35,10 +35,6 @@ on:
         required: true
       RP_PROJECT:
         required: true
-      PASSKEY_JSON:
-        required: false
-      PASSKEY_DEVICE_JSON:
-        required: false
 permissions:
   contents: read
 
@@ -103,8 +99,6 @@ jobs:
         env:
           BASE_URL: ${{ vars.BASE_URL }}
           PROJECTS: ${{ inputs.projects }}
-          PASSKEY_JSON: ${{ secrets.PASSKEY_JSON }}
-          PASSKEY_DEVICE_JSON: ${{ secrets.PASSKEY_DEVICE_JSON }}
           GREP: ${{ inputs.grep }}
           WORKERS: ${{ inputs.workers }}
           TRACE_MODE: ${{ inputs.trace }}

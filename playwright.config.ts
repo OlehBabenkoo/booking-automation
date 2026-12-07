@@ -7,13 +7,11 @@ const OTP_TESTS = /\.otp\.spec\.ts$/;
 
 function selectedTests(): Pick<PlaywrightTestConfig, 'testMatch' | 'testIgnore'> {
   if (process.env.OTP) return { testMatch: OTP_TESTS };
-  if (process.env.REGISTER_PASSKEY) return { testMatch: /registerPasskeys\.setup\.ts$/ };
   return { testIgnore: OTP_TESTS };
 }
 
 export default defineConfig({
   timeout: 60_000,
-  testDir: './tests',
   ...selectedTests(),
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
@@ -37,6 +35,7 @@ export default defineConfig({
   projects: [
     {
       name: 'chrome-desktop',
+      testDir: './tests/desktop',
       use: {
         ...devices['Desktop Chrome'],
         channel: 'chrome',
@@ -45,6 +44,7 @@ export default defineConfig({
     },
     {
       name: 'chrome-mobile',
+      testDir: './tests/mobile',
       use: {
         ...devices['Pixel 7'],
         channel: 'chrome',
@@ -52,6 +52,7 @@ export default defineConfig({
     },
     {
       name: 'safari-desktop',
+      testDir: './tests/desktop',
       timeout: 70_000, // Booking renders slowly in WebKit
       use: {
         ...devices['Desktop Safari'],
@@ -60,6 +61,7 @@ export default defineConfig({
     },
     {
       name: 'safari-mobile',
+      testDir: './tests/mobile',
       timeout: 70_000, // Booking renders slowly in WebKit
       use: {
         ...devices['iPhone XR'],

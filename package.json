@@ -10,8 +10,7 @@
     "prepare": "husky",
     "check": "biome check .",
     "test:ui": "playwright test --ui",
-    "test:otp": "OTP=1 playwright test --workers=1",
-    "auth:passkey": "REGISTER_PASSKEY=1 playwright test --project=chrome-desktop --workers=1 --retries=0 --headed"
+    "test:otp": "OTP=1 playwright test --workers=1"
   },
   "repository": {
     "type": "git",

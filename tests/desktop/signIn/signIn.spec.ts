@@ -1,4 +1,4 @@
-import { test } from '@utils/fixtures';
+import { test } from '@utils/fixtures/desktop';
 import { hideWebdriverFlag } from '@utils/helpers/browser';
 import { INVALID_EMAIL_CASES } from '@utils/testData/signIn';
 import { TAG } from '@utils/testData/tags';

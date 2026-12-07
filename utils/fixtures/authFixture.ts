@@ -2,9 +2,9 @@ import { chmod, open, rename, rm, stat } from 'node:fs/promises';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { SignInPage } from '@features/pages';
 import { type APIRequest, type Browser, test as base, type FullProject } from '@playwright/test';
-import { type Account, settingsAccount, sharedAccount, signInAccount } from '@utils/helpers/accounts';
-import { loadDeviceState, loadPasskey, sessionFile } from '@utils/helpers/authState';
-import { hideWebdriverFlag, provideWebAuthnApi } from '@utils/helpers/browser';
+import { type Account, settingsAccount, sharedAccount } from '@utils/helpers/accounts';
+import { sessionFile } from '@utils/helpers/authState';
+import { hideWebdriverFlag } from '@utils/helpers/browser';
 import { signInWithEmailCode } from '@utils/helpers/signIn';
 
 const SESSION_MAX_AGE_MS = 12 * 60 * 60 * 1000;
@@ -97,24 +97,3 @@ function savedSessionFixture(accountFor: (project: string) => Account) {
 export const authFixture = savedSessionFixture(sharedAccount);
 
 export const accountSettingsFixture = savedSessionFixture(settingsAccount);
-
-export const freshSessionFixture = base.extend<{ freshSessionState: string }>({
-  freshSessionState: async ({ browser }, use, testInfo) => {
-    const account = signInAccount(testInfo.project.name);
-    const file = sessionFile(account);
-    await createSession(browser, testInfo.project.use, account, file);
-    await use(file);
-  },
-});
-
-export const passkeyFixture = base.extend({
-  storageState: async ({}, use) => {
-    await use(await loadDeviceState());
-  },
-  context: async ({ context }, use) => {
-    await hideWebdriverFlag(context);
-    await provideWebAuthnApi(context);
-    await loadPasskey(context);
-    await use(context);
-  },
-});

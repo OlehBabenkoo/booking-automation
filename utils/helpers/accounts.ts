@@ -15,7 +15,3 @@ export const settingsAccount = (project: string): Account =>
   account(`settings-${project}`, `DSE_EMAIL_SETTINGS_${envName(project)}`, 'DSE_API_KEY_SETTINGS');
 
 export const sharedAccount = (): Account => account('shared', 'DSE_EMAIL_SHARED', 'DSE_API_KEY');
-
-export const PASSKEY_PROJECT = 'chrome-desktop';
-
-export const passkeyAccount = (): Account => signInAccount(PASSKEY_PROJECT);

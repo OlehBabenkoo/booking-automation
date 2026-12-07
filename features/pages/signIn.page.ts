@@ -1,6 +1,5 @@
 import { VerificationCodeForm } from '@features/components';
 import { expect, type Page, test } from '@playwright/test';
-import { leftSignInPage } from '@utils/helpers/browser';
 import { BasePage } from './base.page.js';
 
 export class SignInPage extends BasePage {
@@ -31,13 +30,6 @@ export class SignInPage extends BasePage {
     });
   }
 
-  async signInWithPasskey(): Promise<void> {
-    await test.step('Sign in with the passkey', async () => {
-      await super.open();
-      await this.page.waitForURL(leftSignInPage);
-    });
-  }
-
   async submitEmail(email: string): Promise<void> {
     await test.step(`Submit email "${email}"`, async () => {
       await this.emailInput.fill(email);
@@ -47,6 +39,7 @@ export class SignInPage extends BasePage {
 
   async verifyEmailError(expectedText: string): Promise<void> {
     await test.step(`Verify email error "${expectedText}"`, async () => {
+      await expect.soft(this.emailError).toBeVisible();
       await expect.soft(this.emailError).toHaveText(expectedText);
     });
   }

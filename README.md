@@ -30,8 +30,7 @@ npx playwright install
 npx playwright install chrome
 ```
 
-4. Copy `.env.example` to `.env` and fill it in. Every variable is described in
-   [Test Accounts and Sign-In](#test-accounts-and-sign-in). `.env` is git-ignored: never commit it.
+4. Copy `.env.example` to `.env` and fill it in (Dead Simple Email API key and inboxes for the sign-in tests):
 
 ```bash
 cp .env.example .env
@@ -43,7 +42,6 @@ cp .env.example .env
 |---|---|
 | `npm test` | Run all tests on all Playwright projects, except `*.otp.spec.ts` |
 | `npm run test:otp` | Run only the email-code sign-in tests (`*.otp.spec.ts`), one at a time |
-| `npm run auth:passkey` | Register the passkey for the passkey test (one-off, headed) |
 | `npm run test:ui` | Run tests in Playwright UI mode |
 | `npm run tsc` | TypeScript compilation check (no emit) |
 | `npm run check` | Biome lint + format + import order check (read-only) |
@@ -60,6 +58,8 @@ cp .env.example .env
 | `chrome-mobile` | Pixel 7 | 412×915 (device native) |
 | `safari-desktop` | Desktop Safari (WebKit) | 1920×1080 |
 | `safari-mobile` | iPhone XR (WebKit) | 414×896 (device native) |
+
+Desktop and mobile tests are written separately: `*-desktop` projects run `tests/desktop/`, `*-mobile` projects run `tests/mobile/`.
 
 Run a single project:
 
@@ -79,7 +79,7 @@ Tags are grouped by purpose:
 | `TAG.type` | `@regression` | Full regression suite: every test |
 | `TAG.area` | `@search` | Search box and search results |
 | `TAG.area` | `@language` | Language selector |
-| `TAG.area` | `@signin` | Sign-in, sign-out and passkey |
+| `TAG.area` | `@signin` | Sign-in and sign-out |
 | `TAG.owner` | `@firstname.lastname` | Author responsible for the tests, e.g. `@anna.sydoruk` |
 
 Suite, area and owner tags go on `test.describe`, `@smoke` goes on individual tests:
@@ -105,119 +105,19 @@ The manual CI run (`manual-tests.yml`) takes the same filter in its `tags` input
 
 Note: `safari-*` projects use Playwright's WebKit build, which is not real Safari.
 
-### Email-code tests
-
-Tests that sign in with a real email code live in `*.otp.spec.ts` files. Every run sends real emails and
-Booking rate-limits sign-ins, so `npm test` and CI skip these files; `npm run test:otp` (`OTP=1`) runs only them.
-
-## Test Accounts and Sign-In
-
-### Accounts
-
-Tests never hard-code an account: they ask for one by role (`utils/helpers/accounts.ts`), and every role
-reads its inbox from `.env`. Inboxes are [Dead Simple Email](https://deadsimple.email) inboxes, read through
-its REST API to get Booking's verification codes (`utils/helpers/deadSimpleEmail.ts`).
-
-| Role | `.env` variables | Used by |
-|---|---|---|
-| Sign-in, one per project | `DSE_EMAIL_<PROJECT>` | `*.otp.spec.ts`: sign in with a code, wrong code, new code, sign out |
-| Shared session | `DSE_EMAIL_SHARED` | `authTest`: every other test that needs a signed-in user |
-| Account settings, one per project | `DSE_EMAIL_SETTINGS_<PROJECT>` | `accountSettingsTest`: tests that change account-wide data |
-| Passkey | the `chrome-desktop` sign-in account | `passkeyTest`: TC-SIGNIN-006 |
-
-`<PROJECT>` is the project name in upper case: `CHROME_DESKTOP`, `CHROME_MOBILE`, `SAFARI_DESKTOP`, `SAFARI_MOBILE`.
-The inboxes use `DSE_API_KEY`; settings inboxes use `DSE_API_KEY_SETTINGS` if it is set.
-A Booking account is created automatically the first time its inbox signs in with a code.
-
-Why the accounts are split this way:
-
-- Booking limits sign-ins per mailbox ("Too many attempts"), so each project signs in to its own account.
-- Tests that change account-wide data (profile, display settings) run on the project's own account, so
-  parallel projects and the shared session never see the change. They must restore what they change.
-- Language and currency chosen in the header are stored in the browser, not the account, so they are safe anywhere.
-- Never run two test runs against the same set of inboxes at the same time: they would read each other's codes.
-
-### Fixtures
-
-| Fixture | Starts the test | Notes |
-|---|---|---|
-| `test` | signed out | default |
-| `authTest` | signed in to the shared account | must not sign out or change account-wide data |
-| `accountSettingsTest` | signed in to the project's settings account | must restore what it changes |
-| `passkeyTest` | signed out, holding the passkey | Booking signs it in on the Sign in page |
-
-`authTest` and `accountSettingsTest` sign in once with an email code, save the session to `.auth/` and reuse it
-across tests and runs. Before using a saved session they check it is still signed in and less than 12 hours old,
-otherwise one worker signs in again while the others wait.
-
-### Passkey
-
-Booking accepts a passkey from Playwright's virtual authenticator, but ends these sessions within ~3–4 minutes,
-while email-code sessions survive being saved and reused. So passkeys are only used for the short passkey
-sign-in test, and saved sessions always come from an email code.
-
-Booking offers the passkey only to a browser that enrolled it, so registration saves both the passkey and that
-browser's signed-out state. Register again if the passkey test starts getting an email code instead:
-
-```bash
-npm run auth:passkey
-```
-
-It costs two email codes (sign-in and enrollment confirmation).
-
-### Saved state
-
-Everything lives in `.auth/` (git-ignored: it holds private keys and session cookies):
-
-| File | Content |
-|---|---|
-| `session-<account>.json` | Saved signed-in session (created and refreshed automatically) |
-| `passkey-chrome-desktop.json` | Passkey private key |
-| `device-chrome-desktop.json` | Signed-out browser state Booking needs to offer the passkey |
-
-Deleting a session file is always safe: the next run signs in again.
-
-### CI
-
-CI has no `.env` and no `.auth/`; the workflows pass the same values from the repository settings
-(Settings → Secrets and variables → Actions):
-
-| Kind | Names |
-|---|---|
-| Secrets | `PASSKEY_JSON` (content of `.auth/passkey-chrome-desktop.json`), `PASSKEY_DEVICE_JSON` (content of `.auth/device-chrome-desktop.json`) |
-
-The passkey test reads these variables instead of the `.auth/` files. CI does not run `*.otp.spec.ts`, so it needs no `DSE_*` values.
-
-### Booking quirks handled by the framework
-
-- Automated browsers get a CAPTCHA on sign-in; `hideWebdriverFlag()` hides `navigator.webdriver`.
-- Server-rendered widgets ignore clicks until React is ready; `waitForInteractive()` waits for that.
-- Marketing dialogs cover the page: `DiscountOfferModal` closes the discount offer in `BasePage.open()`,
-  `promoFixture` closes seasonal deal sheets (e.g. Black Friday) and the mobile "Get the app" screen on any page.
-
 ## Project Structure
 
 ```
 booking-automation/
-├── features/
-│   ├── components/              Page components (header, search, modals)
-│   └── pages/                   Page Objects
-├── tests/
-│   ├── languageSelection/
-│   ├── search/
-│   ├── signIn/                  Sign-in, sign-out and passkey tests
-│   └── setup/                   Passkey registration (npm run auth:passkey)
-├── utils/
-│   ├── fixtures/                test, authTest, accountSettingsTest, passkeyTest
-│   ├── helpers/                 Accounts, email codes, saved state, browser helpers
-│   └── testData/
-├── .auth/                       Saved sessions and passkey (git-ignored)
-├── .github/workflows/           CI
-├── .husky/                      Git hooks
-├── playwright.config.ts         Configuration (OTP=1: email-code tests, REGISTER_PASSKEY=1: passkey registration)
-├── biome.json
+├── tests/desktop/           Desktop tests
+├── tests/mobile/            Mobile tests
+├── utils/                   Shared helpers (viewports)
+├── .husky/                  Git hooks
+├── biome.json               Biome configuration
+├── playwright.config.ts     Playwright configuration
 ├── tsconfig.json
-└── package.json
+├── package.json
+└── README.md
 ```
 
 ## Git Conventions
