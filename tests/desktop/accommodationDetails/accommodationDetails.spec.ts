@@ -20,9 +20,16 @@ test.describe('Accommodation details tests', {
   test.describe('Test property', () => {
     const testProperty = getZvenyhorodkaSearch();
 
-    test.beforeEach(async ({ searchResultsPage, propertyCardComponent, homePage }) => {
+    test.beforeEach(async ({ homePage, searchComponent, searchResultsPage, propertyCardComponent }) => {
+      const { destinationText, destination, checkIn, checkOut, occupancy } = testProperty;
       await homePage.open();
-      await searchResultsPage.open(testProperty);
+      // Searched through the form: in CI Booking ignores the search params of a direct /searchresults URL
+      await searchComponent.fillDestination(destinationText);
+      await searchComponent.selectSuggestion(destination.name, destination.region);
+      await searchComponent.selectDates(checkIn, checkOut);
+      await searchComponent.setOccupancy(occupancy);
+      await searchComponent.clickSearch();
+      await searchResultsPage.verifyOpened();
       accommodationPage = await propertyCardComponent.clickPropertyCardTitleWithName(
         testProperty.propertyName,
       );
