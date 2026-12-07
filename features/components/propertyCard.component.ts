@@ -21,8 +21,12 @@ export class PropertyCardComponent extends BaseComponent {
 
   async clickPropertyCardTitleWithName(name: string): Promise<AccommodationPage> {
     return test.step(`Click the "${name}" property card title`, async () => {
-      // Found by the heading, not the "title" test id: one mobile layout nests the heading in the link instead
-      return this.openAccommodationFromTitle(this.root.page().getByRole('heading', { name }).first());
+      // Fallback to the heading: one mobile layout seems to have no "title" test id (nests the heading in the link)
+      const title = this.propertyCardTitle
+        .filter({ hasText: name })
+        .or(this.root.page().getByRole('heading', { name }))
+        .first();
+      return this.openAccommodationFromTitle(title);
     });
   }
 
