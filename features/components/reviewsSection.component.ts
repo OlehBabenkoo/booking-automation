@@ -68,11 +68,11 @@ export class ReviewsSectionComponent extends BaseComponent {
 
   async clickShowMoreCategoriesButton(): Promise<void> {
     await test.step('Click the Show more button in the Categories subsection', async () => {
-      const collapsedCount = await this.categoryItems.count();
+      // The Read all reviews button is only rendered in the expanded state, so it shows the click worked
       await expect(async () => {
         await this.showMoreCategoriesButton.click();
-        await expect(this.categoryItems).not.toHaveCount(collapsedCount, { timeout: 2000 });
-      }).toPass();
+        await expect(this.readAllReviewsButton).toBeVisible({ timeout: 2000 });
+      }).toPass({ timeout: 20_000 });
     });
   }
 

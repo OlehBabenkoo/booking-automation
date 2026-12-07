@@ -15,7 +15,8 @@ export class RoomTableComponent extends BaseComponent {
     .filter({ visible: true });
   private readonly todaysPriceCell = this.root.locator('td.hprt-table-cell-price').first();
   private readonly todaysPriceValue = this.todaysPriceCell.locator('.bui-price-display__value');
-  private readonly todaysPriceTaxesNote = this.todaysPriceCell.locator('.prd-taxes-and-fees-under-price');
+  // The note depends on the region: "Includes taxes and charges" or e.g. "Excluded: 20 % VAT" (US), so it's found by text
+  private readonly todaysPriceTaxesNote = this.todaysPriceCell.getByText(/tax|charges|VAT/i);
   private readonly reservationColumn = this.root.getByTestId('reservation-summary');
   private readonly reservationColumnReserveButton = this.reservationColumn
     .locator('button.js-reservation-button')

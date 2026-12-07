@@ -26,7 +26,7 @@ export class PhotoGalleryComponent extends BaseComponent {
       await expect(async () => {
         await this.photos.first().click();
         await expect(this.galleryModal.rootEl).toBeVisible({ timeout: 2000 });
-      }).toPass();
+      }).toPass({ timeout: 20_000 });
     });
   }
 }

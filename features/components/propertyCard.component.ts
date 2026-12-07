@@ -21,7 +21,8 @@ export class PropertyCardComponent extends BaseComponent {
 
   async clickPropertyCardTitleWithName(name: string): Promise<AccommodationPage> {
     return test.step(`Click the "${name}" property card title`, async () => {
-      return this.openAccommodationFromTitle(this.propertyCardTitle.filter({ hasText: name }));
+      // Found by the heading, not the "title" test id: one mobile layout nests the heading in the link instead
+      return this.openAccommodationFromTitle(this.root.page().getByRole('heading', { name }).first());
     });
   }
 
@@ -34,7 +35,7 @@ export class PropertyCardComponent extends BaseComponent {
       page.waitForURL(/\/hotel\//).then(() => page),
     ]);
 
-    await title.click();
+    await title.click({ timeout: 15_000 });
     const tab = await accommodationTab;
     await tab.waitForURL(/\/hotel\//, { waitUntil: 'domcontentloaded' });
     return new AccommodationPage(tab, this.isMobile);
