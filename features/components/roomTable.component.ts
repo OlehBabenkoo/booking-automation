@@ -3,11 +3,14 @@ import { BaseComponent } from './common/base.component';
 
 export class RoomTableComponent extends BaseComponent {
   private readonly selectRoomDropdown = this.root.getByTestId('select-room-trigger');
-  private readonly reserveButton = this.root.locator('button.js-reservation-button');
-  private readonly tableHeader = this.root.locator('.hprt-table-header').filter({ visible: true });
-  private readonly propertyTypeColumn = this.tableHeader.locator('.-first');
-  private readonly todaysPriceColumn = this.tableHeader.locator('.hprt-table-header-price');
-  private readonly roomsNumberColumn = this.tableHeader.locator('.hprt-table-header-rooms-number');
+  // The text depends on the page variant ("I'll reserve" / "Reserve"), so it's matched loosely.
+  // Clicked only on English pages; add to CHECKOUT_TRANSLATIONS if needed in other languages
+  private readonly reserveButton = this.root.getByRole('button', { name: /reserve/i });
+  private readonly tableHeader = this.root.getByRole('row').first();
+  // Header texts differ by region (e.g. "Choose" / "Rooms number"), so columns are found by position
+  private readonly propertyTypeColumn = this.tableHeader.getByRole('columnheader').first();
+  private readonly todaysPriceColumn = this.tableHeader.getByRole('columnheader', { name: /price/i });
+  private readonly roomsNumberColumn = this.tableHeader.getByRole('columnheader').last();
   private readonly propertyTypeCell = this.root.getByRole('rowheader').first();
   private readonly propertyTypeBedInfo = this.propertyTypeCell.locator('.hprt-roomtype-bed').first();
   private readonly propertyTypeFacilityTags = this.propertyTypeCell
@@ -19,7 +22,7 @@ export class RoomTableComponent extends BaseComponent {
   private readonly todaysPriceTaxesNote = this.todaysPriceCell.getByText(/tax|charges|VAT/i).first();
   private readonly reservationColumn = this.root.getByTestId('reservation-summary');
   private readonly reservationColumnReserveButton = this.reservationColumn
-    .locator('button.js-reservation-button')
+    .getByRole('button', { name: /reserve/i })
     .filter({ visible: true });
   private readonly reserveButtonNote = this.reservationColumn
     .locator('.hprt-booking-cta-ticker__list-item')

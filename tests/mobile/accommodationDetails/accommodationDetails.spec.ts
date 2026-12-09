@@ -10,14 +10,13 @@ test.describe('Accommodation details tests', {
 }, () => {
   test.slow();
 
-  let accommodationPage: AccommodationPage;
-
   // Without it Booking detects automation and serves a search results page that ignores the URL search params
   test.beforeEach(async ({ context }) => {
     await hideWebdriverFlag(context);
   });
 
   test.describe('Test property', () => {
+    let accommodationPage: AccommodationPage;
     const testProperty = getZvenyhorodkaSearch();
 
     test.beforeEach(async ({ homePage, searchComponent, searchResultsPage, propertyCardComponent }) => {
@@ -33,7 +32,6 @@ test.describe('Accommodation details tests', {
       accommodationPage = await propertyCardComponent.clickPropertyCardTitleWithName(
         testProperty.propertyName,
       );
-      await accommodationPage.declineCookiesWhenShown();
     });
 
     test('TC-DETAILS-003 - Map widget: open the property location on the map and close it', async () => {
@@ -71,15 +69,14 @@ test.describe('Accommodation details tests', {
 
   // The test property has no reviews yet
   test.describe('Property with reviews', () => {
-    test.beforeEach(async ({ homePage, page }) => {
-      await homePage.open();
-      accommodationPage = new AccommodationPage(page, true);
+    test.beforeEach(async ({ accommodationPage }) => {
       await accommodationPage.open(PROPERTY_WITH_REVIEWS.path);
       await accommodationPage.checkAccommodationPageIsShown(PROPERTY_WITH_REVIEWS.name);
-      await accommodationPage.declineCookiesWhenShown();
     });
 
-    test('TC-DETAILS-002-M - Guest reviews: reviews section and reviews modal', async () => {
+    test('TC-DETAILS-002-M - Guest reviews: reviews section and reviews modal', async ({
+      accommodationPage,
+    }) => {
       await test.step('1. Scroll down to the reviews section.', async () => {
         await accommodationPage.reviewsSection.scrollIntoView();
         await accommodationPage.reviewsSection.checkReviewsSectionIsDisplayed();

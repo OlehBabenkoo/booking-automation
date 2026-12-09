@@ -30,7 +30,6 @@ export class AccommodationPage {
   readonly mapEntryPoint: Locator;
   private readonly mapEntryPointScrollTarget: Locator;
   readonly mapModal: MapModalComponent;
-  private readonly propertyTitle: Locator;
   readonly propertyHighlightsComponent: PropertyHighlightsComponent;
 
   constructor(
@@ -54,7 +53,6 @@ export class AccommodationPage {
       ? page.getByTestId('location-block-container')
       : this.mapEntryPoint;
     this.mapModal = new MapModalComponent(page);
-    this.propertyTitle = page.getByRole('heading', { level: 1 });
     this.propertyHighlightsComponent = new PropertyHighlightsComponent(page);
   }
 
@@ -62,20 +60,6 @@ export class AccommodationPage {
   async open(path: string): Promise<void> {
     await test.step(`Open the accommodation page "${path}"`, async () => {
       await this.page.goto(path);
-    });
-  }
-
-  // TODO: remove once storage state with cookie consent is in place (chore/storage-state).
-  // The EU cookie banner covers the bottom of the page (e.g. gallery thumbnails) and isn't shown on the US CI runner,
-  // so it's declined only if and when it gets in the way, instead of waiting for it.
-  async declineCookiesWhenShown(): Promise<void> {
-    const declineButton = this.page.locator('#onetrust-reject-all-handler');
-    await this.page.addLocatorHandler(declineButton, async () => {
-      await test.step('Decline cookies in the cookie banner', async () => {
-        // Not click(): the banner slides in, and click() waits for it to stop moving, which can deadlock the handler.
-        // Playwright still waits for the button to disappear after the handler.
-        await declineButton.dispatchEvent('click');
-      });
     });
   }
 
@@ -104,7 +88,7 @@ export class AccommodationPage {
   async checkAccommodationPageIsShown(propertyName: string): Promise<void> {
     await test.step(`Check the accommodation page of "${propertyName}" is shown`, async () => {
       await expect(this.page).toHaveURL(/\/hotel\//);
-      await expect(this.propertyTitle).toHaveText(propertyName);
+      await expect(this.page.getByRole('heading', { level: 1, name: propertyName })).toBeVisible();
     });
   }
 }
