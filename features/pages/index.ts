@@ -1,4 +1,5 @@
+import { AccommodationPage } from './accommodation.page';
 import { HomePage } from './home.page';
 import { SearchResultsPage } from './searchResults.page';
 
-export { HomePage, SearchResultsPage };
+export { AccommodationPage, HomePage, SearchResultsPage };
