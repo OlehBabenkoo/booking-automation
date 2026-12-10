@@ -23,9 +23,9 @@ export class SignInPage extends BasePage {
     super(page, 'https://account.booking.com/sign-in?lang=en-gb', isMobile);
   }
 
-  override async open(): Promise<void> {
+  public async open(): Promise<void> {
     await test.step('Open Sign In page', async () => {
-      await super.open();
+      await super.openPage();
       await expect(this.emailInput).toBeVisible();
     });
   }
