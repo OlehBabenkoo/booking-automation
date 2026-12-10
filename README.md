@@ -30,17 +30,18 @@ npx playwright install
 npx playwright install chrome
 ```
 
-4. Create a `.env` file in the project root:
+4. Copy `.env.example` to `.env` and fill it in (Dead Simple Email API key and inboxes for the sign-in tests):
 
-```
-BASE_URL=<url-of-the-application-under-test>
+```bash
+cp .env.example .env
 ```
 
 ## Available Scripts
 
 | Script | Description |
 |---|---|
-| `npm test` | Run all tests on all Playwright projects |
+| `npm test` | Run all tests on all Playwright projects, except `*.otp.spec.ts` |
+| `npm run test:otp` | Run only the email-code sign-in tests (`*.otp.spec.ts`), one at a time |
 | `npm run test:ui` | Run tests in Playwright UI mode |
 | `npm run tsc` | TypeScript compilation check (no emit) |
 | `npm run check` | Biome lint + format + import order check (read-only) |
@@ -78,6 +79,7 @@ Tags are grouped by purpose:
 | `TAG.type` | `@regression` | Full regression suite: every test |
 | `TAG.area` | `@search` | Search box and search results |
 | `TAG.area` | `@language` | Language selector |
+| `TAG.area` | `@signin` | Sign-in and sign-out |
 | `TAG.owner` | `@firstname.lastname` | Author responsible for the tests, e.g. `@anna.sydoruk` |
 
 Suite, area and owner tags go on `test.describe`, `@smoke` goes on individual tests:

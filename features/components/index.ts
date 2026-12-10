@@ -7,6 +7,7 @@ import { HeroBannerComponent } from './heroBanner.component';
 import { MobileSearchComponent } from './mobileSearch';
 import { SearchComponent } from './search';
 import { DiscountOfferModal } from './discountOfferModal';
+import { VerificationCodeForm } from './verificationCodeForm';
 
 export {
   DesktopHeaderComponent,
@@ -18,4 +19,5 @@ export {
   MobileSearchComponent,
   SearchComponent,
   DiscountOfferModal,
+  VerificationCodeForm,
 };

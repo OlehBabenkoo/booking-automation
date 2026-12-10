@@ -5,6 +5,7 @@ type PageTestFixture = {
   homePage: pages.HomePage;
   searchResultsPage: pages.SearchResultsPage;
   searchResultsMobilePage: pages.SearchResultsMobilePage;
+  signInPage: pages.SignInPage;
   closePromoSheet: void;
 };
 
@@ -19,6 +20,10 @@ export const pageTest = base.extend<PageTestFixture>({
 
   searchResultsMobilePage: async ({ page }, use) => {
     await use(new pages.SearchResultsMobilePage(page));
+  },
+
+  signInPage: async ({ page, isMobile }, use) => {
+    await use(new pages.SignInPage(page, isMobile));
   },
 
   // Booking shows seasonal promo sheets (Black Friday, Christmas, ...) that block clicks.
