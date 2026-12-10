@@ -1,5 +1,6 @@
 import * as components from '@features/components';
 import { test as base, mergeTests } from '@playwright/test';
+import { accountSettingsFixture, authFixture } from './authFixture';
 import { pageTest } from './pageFixture';
 
 type DesktopComponentFixture = {
@@ -28,5 +29,7 @@ const desktopComponentTest = base.extend<DesktopComponentFixture>({
 });
 
 export const test = mergeTests(desktopComponentTest, pageTest);
+export const authTest = mergeTests(test, authFixture);
+export const accountSettingsTest = mergeTests(test, accountSettingsFixture);
 
 export { expect } from '@playwright/test';
