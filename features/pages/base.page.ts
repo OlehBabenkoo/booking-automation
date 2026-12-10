@@ -14,7 +14,7 @@ export abstract class BasePage {
 
   protected async waitForPageReady(): Promise<void> {}
 
-  async open(url: string = this.path): Promise<void> {
+  async openPage(url: string = this.path): Promise<void> {
     await this.page.goto(url);
     await this.waitForPageReady();
 

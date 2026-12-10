@@ -1,4 +1,5 @@
-import { daysFromToday, nightsBetween, toDayMonthRangeSource } from '@utils/dates';
+import { daysFromToday, nightsBetween, toDayMonthRangeSource, toTestDate } from '@utils/dates';
+import { destinations } from './destinations';
 
 export type Occupancy = {
   adults: number;
@@ -29,14 +30,14 @@ export const formatOccupancy = ({ adults, children, rooms }: Occupancy): string 
   ].join(' · ');
 
 export const getLvivSearch = () => ({
-  destinationText: 'Lviv',
+  destinationText: destinations.lviv.name,
   destination: {
-    name: 'Lviv',
-    region: 'Lviv Region, Ukraine',
-    fullName: 'Lviv, Lviv Region, Ukraine',
+    name: destinations.lviv.name,
+    region: `${destinations.lviv.region}, ${destinations.lviv.country}`,
+    fullName: `${destinations.lviv.name}, ${destinations.lviv.region}, ${destinations.lviv.country}`,
   },
-  checkIn: daysFromToday(5),
-  checkOut: daysFromToday(7),
+  checkIn: toTestDate(daysFromToday(5)),
+  checkOut: toTestDate(daysFromToday(7)),
   occupancy: { adults: 2, children: 0, rooms: 1 } satisfies Occupancy,
 });
 

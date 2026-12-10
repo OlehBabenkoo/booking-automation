@@ -40,7 +40,7 @@ test.describe('Search', { tag: [TAG.type.regression, TAG.area.search, TAG.owner.
     await test.step('5. Click the "Search" button', async () => {
       await searchComponent.clickSearch();
       await searchResultsPage.verifyOpened();
-      await searchResultsPage.verifyHeading(new RegExp(`^${destination.name}: [\\d,]+ properties found$`));
+      await searchResultsPage.verifyResultsHeading(destination.name);
     });
 
     await test.step('6. Check the search form on the Search Results page', async () => {
