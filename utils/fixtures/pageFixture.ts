@@ -4,6 +4,7 @@ import { test as base } from '@playwright/test';
 type PageTestFixture = {
   homePage: pages.HomePage;
   searchResultsPage: pages.SearchResultsPage;
+  searchResultsMobilePage: pages.SearchResultsMobilePage;
   signInPage: pages.SignInPage;
   closePromoSheet: void;
 };
@@ -15,6 +16,10 @@ export const pageTest = base.extend<PageTestFixture>({
 
   searchResultsPage: async ({ page }, use) => {
     await use(new pages.SearchResultsPage(page));
+  },
+
+  searchResultsMobilePage: async ({ page }, use) => {
+    await use(new pages.SearchResultsMobilePage(page));
   },
 
   signInPage: async ({ page, isMobile }, use) => {

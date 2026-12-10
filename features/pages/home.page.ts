@@ -21,14 +21,14 @@ export class HomePage extends BasePage {
     await this.page.waitForLoadState('load');
   }
 
-  override async open(language: Language = 'en-gb'): Promise<void> {
+  public async open(language: Language = 'en-gb'): Promise<void> {
     await test.step(`Open Home page (lang=${language})`, async () => {
       const url = `${this.path}?lang=${language}`;
 
-      await super.open(url);
+      await super.openPage(url);
 
       if (!this.isLanguageSet(language)) {
-        await super.open(url);
+        await super.openPage(url);
       }
     });
   }
