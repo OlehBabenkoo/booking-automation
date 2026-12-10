@@ -16,6 +16,12 @@ export abstract class BaseSearchResultsPage extends BasePage {
     super(page, '/searchresults.', isMobile);
   }
 
+  protected abstract getPropertyCard(name: string): Promise<{
+    root: Locator;
+    location: Locator;
+    stayInfo: Locator;
+  }>;
+
   private buildUrl(params: SearchParams, language: Language): string {
     const query = new URLSearchParams({
       ss: params.destination,
@@ -72,6 +78,25 @@ export abstract class BaseSearchResultsPage extends BasePage {
       const actual = Object.fromEntries(Object.keys(expected).map((name) => [name, params.get(name)]));
 
       expect(actual).toEqual(expected);
+    });
+  }
+
+  public async verifyPropertyStayInfo(
+    property: string,
+    { nights, adults, children = 0 }: { nights: number; adults: number; children?: number },
+  ): Promise<void> {
+    const parts = [
+      `${adults} ${adults === 1 ? 'adult' : 'adults'}`,
+      ...(children > 0 ? [`${children} ${children === 1 ? 'child' : 'children'}`] : []),
+      `${nights} ${nights === 1 ? 'night' : 'nights'}`,
+    ];
+
+    await test.step(`Verify "${property}" stay info contains: ${parts.join(', ')}`, async () => {
+      const { stayInfo } = await this.getPropertyCard(property);
+
+      for (const part of parts) {
+        await expect.soft(stayInfo).toContainText(new RegExp(`\\b${part}\\b`));
+      }
     });
   }
 }
