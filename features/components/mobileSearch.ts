@@ -12,6 +12,7 @@ export class MobileSearchComponent extends SearchComponent {
   private readonly destinationSheetInput = this.page.locator('input[name="searchbox-destination"]');
   private readonly datesButton = this.root.getByRole('button', { name: /^(Select dates|Виберіть дати)$/ });
   private readonly datesValue = this.datesButton.locator('.SearchBoxTrigger_label');
+  protected readonly datesContainer = this.datesButton;
   private readonly datesDoneButton = this.page
     .getByRole('dialog')
     .filter({ has: this.page.getByTestId('searchbox-datepicker') })
@@ -38,6 +39,14 @@ export class MobileSearchComponent extends SearchComponent {
   protected override async applyDates(): Promise<void> {
     await this.datesDoneButton.click();
     await expect(this.datePicker).toBeHidden();
+  }
+
+  public async openDatePicker(): Promise<void> {
+    await test.step('Open date picker', async () => {
+      // A click before React hydration is lost and the date picker stays closed (flaky without this wait)
+      await waitForInteractive(this.datesButton);
+      await this.datesButton.click();
+    });
   }
 
   public async fillDestination(value: string): Promise<void> {

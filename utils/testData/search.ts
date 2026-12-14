@@ -1,4 +1,12 @@
-import { daysFromToday, nightsBetween, toDayMonthRangeSource } from '@utils/dates';
+import {
+  daysFromToday,
+  earlierDaysOfMonth,
+  earliestCheckInDate,
+  isSameMonth,
+  monthTitle,
+  nightsBetween,
+  toDayMonthRangeSource,
+} from '@utils/dates';
 
 export type Occupancy = {
   adults: number;
@@ -56,3 +64,23 @@ export const toSearchParams = ({ checkIn, checkOut, occupancy }: SearchData): Re
   group_children: String(occupancy.children),
   no_rooms: String(occupancy.rooms),
 });
+
+/**
+ * TC-SEARCH-003 data. The test case names yesterday as the past date, but Booking.com keeps yesterday
+ * selectable until 12:00 UTC (see earliestCheckInDate), so the past days are the days before the earliest one.
+ * `pastDays` holds only the days of the current month, the date picker does not show the previous one.
+ * On the 1st before 12:00 UTC the earliest date is in the previous month, so the previous-month button is shown.
+ */
+export const getPastDatesData = () => {
+  const today = daysFromToday(0);
+  const earliestDate = earliestCheckInDate();
+  const pastDays = earlierDaysOfMonth(today).filter(({ iso }) => iso < earliestDate.iso);
+
+  return {
+    today,
+    pastDays,
+    pastDate: pastDays.at(0),
+    previousMonthShown: !isSameMonth(earliestDate, today),
+    months: [monthTitle(0), monthTitle(1)],
+  };
+};
