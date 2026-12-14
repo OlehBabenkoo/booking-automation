@@ -10,7 +10,13 @@ import {
 } from '@utils/testData/search';
 import { BaseComponent } from './common/base.component';
 
-type OccupancyCounter = 'group_adults' | 'group_children' | 'no_rooms';
+const OCCUPANCY_COUNTER_IDS = {
+  adults: 'group_adults',
+  children: 'group_children',
+  rooms: 'no_rooms',
+} satisfies Record<keyof Occupancy, string>;
+
+type OccupancyCounter = keyof typeof OCCUPANCY_COUNTER_IDS;
 
 export abstract class SearchComponent extends BaseComponent {
   protected abstract readonly destinationContainer: Locator;
@@ -25,7 +31,7 @@ export abstract class SearchComponent extends BaseComponent {
   protected readonly datePicker = this.page.getByTestId('searchbox-datepicker-calendar');
   private readonly dateCell = (date: TestDate) => this.datePicker.locator(`[data-date="${date.iso}"]`);
   private readonly selectedDateCells = this.datePicker.locator('[data-date][aria-checked="true"]');
-  private readonly monthTitles = this.datePicker.locator('h3');
+  private readonly monthTitle = (index: number) => this.datePicker.locator('h3').nth(index);
   private readonly previousMonthButton = this.datePicker.getByRole('button', { name: 'Previous month' }); // TODO: language-dependent locator, works only for English UI
   private readonly flexibleTab = this.page.getByRole('tab', { name: "I'm flexible" }); // TODO: language-dependent locator, works only for English UI
   private readonly flexibleDates = this.page.getByTestId('searchbox-datepicker-flexible-dates');
@@ -33,19 +39,32 @@ export abstract class SearchComponent extends BaseComponent {
   private readonly stayOptions = this.flexibleDates.getByTestId('flexible-dates-day');
   private readonly stayOption = (stay: StayLength) =>
     this.stayOptions.filter({ has: this.page.getByText(stay, { exact: true }) });
+  // The radio input is a 1x1 px hidden element, the label is what the user clicks
+  private readonly stayOptionLabel = (stay: StayLength) => this.stayOption(stay).locator('label');
+  private readonly stayOptionRadio = (stay: StayLength) => this.stayOption(stay).getByRole('radio');
   private readonly customStay = this.flexibleDates.getByTestId('flexible-dates-custom-days');
   private readonly nightsInput = this.customStay.locator('input[type="number"]');
   private readonly checkInDaySelect = this.customStay.locator('select');
+  private readonly selectedCheckInDay = this.checkInDaySelect.locator('option:checked');
   private readonly monthsBlock = this.flexibleDates.getByTestId('flexible-dates-months');
   private readonly monthsTitle = this.monthsBlock.locator('#flex-dates-months-title-id');
   private readonly monthsHint = this.monthsBlock.locator('legend');
   private readonly monthItems = this.monthsBlock.getByTestId('flexible-dates-month');
   private readonly monthItem = (month: MonthOption) =>
     this.monthItems.filter({ hasText: month.short }).filter({ hasText: month.year });
+  private readonly monthCheckbox = (month: MonthOption) => this.monthItem(month).locator('input');
   private readonly selectedMonths = this.monthItems.locator('input:checked');
   private readonly selectableMonths = this.monthItems.locator('input:not(:checked):not(:disabled)');
   private readonly occupancyPopup = this.page.getByTestId('occupancy-popup');
   private readonly occupancyDoneButton = this.occupancyPopup.getByRole('button', { name: 'Done' }); // TODO: language-dependent locator, works only for English UI
+  private readonly counterInput = (counter: OccupancyCounter) =>
+    this.occupancyPopup.locator(`#${OCCUPANCY_COUNTER_IDS[counter]}`);
+  // "−" and "+" have no accessible names (aria-hidden), they are the first and last buttons next to the input
+  private readonly counterButtons = (counter: OccupancyCounter) =>
+    this.counterInput(counter).locator('xpath=..').locator('button');
+  private readonly decreaseButton = (counter: OccupancyCounter) => this.counterButtons(counter).first();
+  private readonly increaseButton = (counter: OccupancyCounter) => this.counterButtons(counter).last();
+  private readonly childAgeFields = this.occupancyPopup.getByTestId('kids-ages-select');
   protected readonly searchButton = this.root.locator('button[type="submit"]');
 
   /** The dates field differs between layouts: empty on desktop, pre-filled with today/tomorrow on mobile. */
@@ -109,7 +128,7 @@ export abstract class SearchComponent extends BaseComponent {
   public async verifyDatePickerMonths(months: string[]): Promise<void> {
     await test.step(`Verify date picker starts with "${months.join('", "')}"`, async () => {
       for (const [index, month] of months.entries()) {
-        await expect(this.monthTitles.nth(index)).toHaveText(month);
+        await expect(this.monthTitle(index)).toHaveText(month);
       }
     });
   }
@@ -188,14 +207,13 @@ export abstract class SearchComponent extends BaseComponent {
 
   public async selectStayLength(stay: StayLength): Promise<void> {
     await test.step(`Select "${stay}" stay length`, async () => {
-      // The radio input is a 1x1 px hidden element, the label is what the user clicks
-      await this.stayOption(stay).locator('label').click();
+      await this.stayOptionLabel(stay).click();
     });
   }
 
   public async verifyStayLengthSelected(stay: StayLength): Promise<void> {
     await test.step(`Verify "${stay}" stay length is selected`, async () => {
-      await expect(this.stayOption(stay).getByRole('radio')).toBeChecked();
+      await expect(this.stayOptionRadio(stay)).toBeChecked();
     });
   }
 
@@ -218,7 +236,7 @@ export abstract class SearchComponent extends BaseComponent {
   public async verifyCustomStay({ nights, checkInDay }: CustomStay): Promise<void> {
     await test.step(`Verify ${nights} nights "${checkInDay}" are set`, async () => {
       await expect(this.nightsInput).toHaveValue(String(nights));
-      await expect(this.checkInDaySelect.locator('option:checked')).toHaveText(checkInDay);
+      await expect(this.selectedCheckInDay).toHaveText(checkInDay);
     });
   }
 
@@ -233,7 +251,7 @@ export abstract class SearchComponent extends BaseComponent {
   public async verifyMonthsSelected(months: MonthOption[]): Promise<void> {
     await test.step(`Verify only months ${months.map(({ short }) => short).join(', ')} are selected`, async () => {
       for (const month of months) {
-        await expect(this.monthItem(month).locator('input')).toBeChecked();
+        await expect(this.monthCheckbox(month)).toBeChecked();
       }
       await expect(this.selectedMonths).toHaveCount(months.length);
     });
@@ -248,7 +266,7 @@ export abstract class SearchComponent extends BaseComponent {
 
   public async verifyOtherMonthsDisabled(month: MonthOption): Promise<void> {
     await test.step(`Verify "${month.short} ${month.year}" and all other not selected months are disabled`, async () => {
-      await expect(this.monthItem(month).locator('input')).toBeDisabled();
+      await expect(this.monthCheckbox(month)).toBeDisabled();
       await expect(this.selectableMonths).toHaveCount(0);
     });
   }
@@ -258,11 +276,62 @@ export abstract class SearchComponent extends BaseComponent {
 
     await test.step(`Set occupancy to "${formatOccupancy(occupancy)}"`, async () => {
       await this.occupancyButton.click();
-      await this.setOccupancyCounter('group_adults', adults);
-      await this.setOccupancyCounter('group_children', children);
-      await this.setOccupancyCounter('no_rooms', rooms);
+      await this.setOccupancyCounter('adults', adults);
+      await this.setOccupancyCounter('children', children);
+      await this.setOccupancyCounter('rooms', rooms);
       await this.occupancyDoneButton.click();
       await expect(this.occupancyPopup).toBeHidden();
+    });
+  }
+
+  public async openOccupancy(): Promise<void> {
+    await test.step('Open occupancy selector', async () => {
+      await this.occupancyButton.click();
+    });
+  }
+
+  public async confirmOccupancy(): Promise<void> {
+    await test.step('Click "Done" in occupancy selector', async () => {
+      await this.occupancyDoneButton.click();
+    });
+  }
+
+  public async verifyOccupancyClosed(): Promise<void> {
+    await test.step('Verify occupancy selector is closed', async () => {
+      await expect(this.occupancyPopup).toBeHidden();
+    });
+  }
+
+  public async setOccupancyCount(counter: OccupancyCounter, target: number): Promise<void> {
+    await test.step(`Set ${counter} to ${target}`, async () => {
+      await this.setOccupancyCounter(counter, target);
+    });
+  }
+
+  public async verifyOccupancyCounts(occupancy: Occupancy): Promise<void> {
+    await test.step(`Verify occupancy selector shows "${formatOccupancy(occupancy)}"`, async () => {
+      await expect(this.occupancyPopup).toBeVisible();
+      for (const [counter, value] of Object.entries(occupancy) as [OccupancyCounter, number][]) {
+        await expect(this.counterInput(counter)).toHaveAttribute('aria-valuenow', String(value));
+      }
+    });
+  }
+
+  public async verifyDecreaseDisabled(counter: OccupancyCounter): Promise<void> {
+    await test.step(`Verify "−" button for ${counter} is disabled`, async () => {
+      await expect(this.decreaseButton(counter)).toBeDisabled();
+    });
+  }
+
+  public async verifyIncreaseDisabled(counter: OccupancyCounter): Promise<void> {
+    await test.step(`Verify "+" button for ${counter} is disabled`, async () => {
+      await expect(this.increaseButton(counter)).toBeDisabled();
+    });
+  }
+
+  public async verifyChildAgeFieldsCount(count: number): Promise<void> {
+    await test.step(`Verify ${count} child age fields are shown`, async () => {
+      await expect(this.childAgeFields).toHaveCount(count);
     });
   }
 
@@ -300,14 +369,13 @@ export abstract class SearchComponent extends BaseComponent {
   }
 
   private async setOccupancyCounter(counter: OccupancyCounter, target: number): Promise<void> {
-    const input = this.occupancyPopup.locator(`#${counter}`);
-    const buttons = input.locator('xpath=..').locator('button');
+    const input = this.counterInput(counter);
     let current = Number(await input.getAttribute('aria-valuenow'));
 
     while (current !== target) {
       const step = current < target ? 1 : -1;
 
-      await (step > 0 ? buttons.last() : buttons.first()).click();
+      await (step > 0 ? this.increaseButton(counter) : this.decreaseButton(counter)).click();
       current += step;
       await expect(input).toHaveAttribute('aria-valuenow', String(current));
     }

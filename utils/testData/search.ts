@@ -134,3 +134,13 @@ export const toFlexibleSummaryPattern = (
   datesText: string,
   adults: string,
 ): RegExp => new RegExp(`^${destinationName}\\s*${escapeRegExp(datesText)}\\s*·\\s*${adults}$`);
+
+/** TC-SEARCH-006: allowed counts in the occupancy selector. */
+export const OCCUPANCY_LIMITS = {
+  adults: { min: 1, max: 30 },
+  children: { min: 0, max: 10 },
+  rooms: { min: 1, max: 30 },
+} as const satisfies Record<keyof Occupancy, { min: number; max: number }>;
+
+/** Occupancy the search form starts with. */
+export const DEFAULT_OCCUPANCY = { adults: 2, children: 0, rooms: 1 } as const satisfies Occupancy;

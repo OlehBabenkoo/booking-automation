@@ -49,6 +49,14 @@ export class MobileSearchComponent extends SearchComponent {
     });
   }
 
+  public override async openOccupancy(): Promise<void> {
+    await test.step('Open occupancy selector', async () => {
+      // A click before React hydration is lost and the occupancy selector stays closed (flaky without this wait)
+      await waitForInteractive(this.occupancyButton);
+      await this.occupancyButton.click();
+    });
+  }
+
   public async confirmFlexibleDates(): Promise<void> {
     await test.step('Click "Done" button', async () => {
       await this.datesDoneButton.click();
