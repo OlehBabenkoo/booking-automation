@@ -61,10 +61,7 @@ export const addDays = (date: TestDate, days: number): TestDate => {
   return toTestDate(result);
 };
 
-/**
- * Booking.com lets guests check in on the date that is still "today" in the westernmost time zone (UTC−12),
- * so before 12:00 UTC yesterday's date can be selected too.
- */
+// Booking.com allows check-in on the date that is still "today" in UTC−12, so yesterday until 12:00 UTC
 export const earliestCheckInDate = (): TestDate => {
   const westernmostNow = new Date(Date.now() - 12 * 60 * 60 * 1000);
 
@@ -75,7 +72,6 @@ export const earliestCheckInDate = (): TestDate => {
 
 const monthTitleFormat = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' });
 
-/** Month heading of the date picker, e.g. "December 2026"; `offset` counts months from the current one. */
 export const monthTitle = (offset = 0): string => {
   const date = new Date();
 
@@ -85,7 +81,6 @@ export const monthTitle = (offset = 0): string => {
 export const isSameMonth = (first: TestDate, second: TestDate): boolean =>
   first.iso.slice(0, 7) === second.iso.slice(0, 7);
 
-/** Days of the same month before `date`, latest first; empty when `date` is the 1st. */
 export const earlierDaysOfMonth = (date: TestDate): TestDate[] => {
   const days: TestDate[] = [];
 
@@ -112,7 +107,6 @@ export type MonthOption = { short: string; year: string };
 // en-US: en-GB shortens September to "Sept", Booking.com shows "Sep"
 const monthShortFormat = new Intl.DateTimeFormat('en-US', { month: 'short' });
 
-/** Month option of the "I'm flexible" tab, e.g. { short: 'Dec', year: '2026' }; `offset` counts from now. */
 export const monthOption = (offset = 0): MonthOption => {
   const date = new Date();
   const month = new Date(date.getFullYear(), date.getMonth() + offset, 1);

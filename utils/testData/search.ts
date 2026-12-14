@@ -67,12 +67,6 @@ export const toSearchParams = ({ checkIn, checkOut, occupancy }: SearchData): Re
   no_rooms: String(occupancy.rooms),
 });
 
-/**
- * TC-SEARCH-003 data. The test case names yesterday as the past date, but Booking.com keeps yesterday
- * selectable until 12:00 UTC (see earliestCheckInDate), so the past days are the days before the earliest one.
- * `pastDays` holds only the days of the current month, the date picker does not show the previous one.
- * On the 1st before 12:00 UTC the earliest date is in the previous month, so the previous-month button is shown.
- */
 export const getPastDatesData = () => {
   const today = daysFromToday(0);
   const earliestDate = earliestCheckInDate();
@@ -102,7 +96,6 @@ export type FlexibleStay = { stay: StayLength; custom?: CustomStay; datesText: s
 
 const formatMonths = (months: MonthOption[]): string => months.map(({ short }) => short).join(', ');
 
-/** TC-SEARCH-005 data: the current month and the next 2 months, plus the 4th month that must stay disabled. */
 export const getFlexibleSearch = () => {
   const months = [monthOption(0), monthOption(1), monthOption(2)];
   const monthsText = formatMonths(months);
@@ -128,19 +121,16 @@ export const getFlexibleSearch = () => {
 
 const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** Mobile Search Results summary, e.g. "Lviv A week in Dec, Jan, Feb (5 nights) · 2 adults". */
 export const toFlexibleSummaryPattern = (
   destinationName: string,
   datesText: string,
   adults: string,
 ): RegExp => new RegExp(`^${destinationName}\\s*${escapeRegExp(datesText)}\\s*·\\s*${adults}$`);
 
-/** TC-SEARCH-006: allowed counts in the occupancy selector. */
 export const OCCUPANCY_LIMITS = {
   adults: { min: 1, max: 30 },
   children: { min: 0, max: 10 },
   rooms: { min: 1, max: 30 },
 } as const satisfies Record<keyof Occupancy, { min: number; max: number }>;
 
-/** Occupancy the search form starts with. */
 export const DEFAULT_OCCUPANCY = { adults: 2, children: 0, rooms: 1 } as const satisfies Occupancy;
