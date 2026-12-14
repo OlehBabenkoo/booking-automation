@@ -16,6 +16,7 @@ test.describe('Currency Selector', {
 
     // Precondition: the currency in use is UAH. If it is not, it is set with the currency selector
     await headerComponent.openCurrencySelectionModal();
+    await currencySelectionModal.verifyOpened();
     await currencySelectionModal.ensureCurrencyInUse(ukrainianHryvnia);
   });
 
@@ -25,6 +26,7 @@ test.describe('Currency Selector', {
   }) => {
     await test.step('1. Click the currency selector button in the header', async () => {
       await headerComponent.openCurrencySelectionModal();
+      await currencySelectionModal.verifyOpened();
       await currencySelectionModal.checkTitleAndNote();
     });
 
@@ -55,6 +57,7 @@ test.describe('Currency Selector', {
 
     await test.step('1. Click the currency selector button in the header and click "Pound Sterling" in the "Suggested for you" group', async () => {
       await headerComponent.openCurrencySelectionModal();
+      await currencySelectionModal.verifyOpened();
       await currencySelectionModal.selectSuggestedCurrency(poundSterling);
       await headerComponent.checkCurrencyInHeader(poundSterling);
       await homePage.checkPricesShownIn(poundSterling.symbol);

@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
+import { waitForInteractive } from '@utils/helpers/browser';
 import { HEADER_TRANSLATIONS, type Language, MENUBAR_TRANSLATION } from '@utils/testData/languages';
 import type { Currency } from '@utils/testData/currencies';
 import { BaseComponent } from './base.component';
@@ -8,12 +9,15 @@ export abstract class HeaderComponent extends BaseComponent {
   protected abstract readonly languageModal: Locator;
   protected abstract readonly currencyPickerButton: Locator;
   protected abstract readonly currencyModal: Locator;
+  protected abstract readonly signInButton: Locator;
 
   private readonly accommodationButton = this.root.locator('[id="accommodations"]');
   private readonly flightsButton = this.root.locator('[id="flights"]');
   private readonly carsButton = this.root.locator('[id="cars"]');
   private readonly attractionsButton = this.root.locator('[id="attractions"]');
   private readonly airportTaxisButton = this.root.locator('[id="airport_taxis"]');
+  private readonly profileButton = this.root.getByTestId('header-profile');
+  private readonly signOutButton = this.page.locator('button[form="header-mfe-sign-out"]');
 
   constructor(page: Page) {
     super(page.getByTestId('web-shell-header-mfe'));
@@ -64,20 +68,14 @@ export abstract class HeaderComponent extends BaseComponent {
     });
   }
 
+  /** Only clicks the currency picker; CurrencySelectionModal.verifyOpened() checks that the dialog opened. */
   async openCurrencySelectionModal(): Promise<void> {
-    await test.step('Open Currency Selection Modal', async () => {
+    await test.step('Click the currency picker in the header', async () => {
       // The currency picker sits next to the language picker (in the burger menu on mobile)
       await this.revealLanguagePicker();
-
-      // Booking can ignore the first click while the page is still loading, so the click is retried.
-      // The dialog can take a few seconds to open (WebKit on CI): a retry too early would click the
-      // button again and close it, so each try waits up to 5 s.
-      await expect(async () => {
-        if (!(await this.currencyModal.isVisible())) {
-          await this.currencyPickerButton.click();
-        }
-        await expect(this.currencyModal).toBeVisible({ timeout: 5_000 });
-      }).toPass({ timeout: 20_000 });
+      // A click before the header is hydrated is ignored, so wait until it can react
+      await waitForInteractive(this.currencyPickerButton);
+      await this.currencyPickerButton.click();
     });
   }
 
@@ -85,6 +83,28 @@ export abstract class HeaderComponent extends BaseComponent {
     await test.step(`Verify the header shows "${currency.code}"`, async () => {
       await this.revealLanguagePicker();
       await expect(this.currencyPickerButton).toContainText(currency.code);
+    });
+  }
+
+  async verifySignedIn(): Promise<void> {
+    await test.step('Verify the header shows a signed-in user', async () => {
+      await expect(this.profileButton).toBeVisible();
+    });
+  }
+
+  async verifySignedOut(): Promise<void> {
+    await test.step('Verify the header shows a signed-out user', async () => {
+      await expect(this.signInButton).toBeVisible();
+      await expect(this.profileButton).toBeHidden();
+    });
+  }
+
+  async signOut(): Promise<void> {
+    await test.step('Sign out via the profile menu', async () => {
+      await waitForInteractive(this.profileButton);
+      await this.profileButton.click();
+      await this.signOutButton.click();
+      await this.verifySignedOut();
     });
   }
 }

@@ -8,6 +8,7 @@ export const TAG = {
     search: '@search',
     language: '@language',
     currency: '@currency',
+    signIn: '@signin',
   },
   owner: {
     annaSydoruk: '@anna.sydoruk',

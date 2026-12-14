@@ -1,10 +1,18 @@
 import 'dotenv/config';
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices, type PlaywrightTestConfig } from '@playwright/test';
 import { VIEWPORT } from '@utils/viewports';
 import { rpConfig } from './rpConfig/rpConfig';
 
+const OTP_TESTS = /\.otp\.spec\.ts$/;
+
+function selectedTests(): Pick<PlaywrightTestConfig, 'testMatch' | 'testIgnore'> {
+  if (process.env.OTP) return { testMatch: OTP_TESTS };
+  return { testIgnore: OTP_TESTS };
+}
+
 export default defineConfig({
   timeout: 60_000,
+  ...selectedTests(),
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

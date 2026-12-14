@@ -12,6 +12,7 @@ test.describe('Currency Selector', {
 
     // Precondition: the currency in use is UAH. If it is not, it is set with the currency selector
     await headerComponent.openCurrencySelectionModal();
+    await currencySelectionModal.verifyOpened();
     await currencySelectionModal.ensureCurrencyInUse(ukrainianHryvnia);
   });
 
@@ -21,6 +22,7 @@ test.describe('Currency Selector', {
   }) => {
     await test.step('1. Click the currency selector button in the header', async () => {
       await headerComponent.openCurrencySelectionModal();
+      await currencySelectionModal.verifyOpened();
       await currencySelectionModal.checkTitleAndNote();
     });
 

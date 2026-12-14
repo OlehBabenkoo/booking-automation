@@ -16,4 +16,4 @@ export const CURRENCY_MODAL_TEXTS = {
   note: 'Where applicable prices will be converted to, and shown in, the currency that you select.',
   suggestedGroup: 'Suggested for you',
   allGroup: 'All currencies',
-};
+} as const;
