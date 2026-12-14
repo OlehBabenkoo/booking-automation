@@ -1,7 +1,13 @@
 import { expect, type Locator, test } from '@playwright/test';
-import type { TestDate } from '@utils/dates';
+import type { MonthOption, TestDate } from '@utils/dates';
 import { type Language, SEARCHBOX_TRANSLATIONS } from '@utils/testData/languages';
-import { formatOccupancy, type Occupancy } from '@utils/testData/search';
+import {
+  type CustomStay,
+  FLEXIBLE_DATES_TEXTS,
+  formatOccupancy,
+  type Occupancy,
+  type StayLength,
+} from '@utils/testData/search';
 import { BaseComponent } from './common/base.component';
 
 type OccupancyCounter = 'group_adults' | 'group_children' | 'no_rooms';
@@ -21,6 +27,23 @@ export abstract class SearchComponent extends BaseComponent {
   private readonly selectedDateCells = this.datePicker.locator('[data-date][aria-checked="true"]');
   private readonly monthTitles = this.datePicker.locator('h3');
   private readonly previousMonthButton = this.datePicker.getByRole('button', { name: 'Previous month' }); // TODO: language-dependent locator, works only for English UI
+  private readonly flexibleTab = this.page.getByRole('tab', { name: "I'm flexible" }); // TODO: language-dependent locator, works only for English UI
+  private readonly flexibleDates = this.page.getByTestId('searchbox-datepicker-flexible-dates');
+  private readonly stayTitle = this.flexibleDates.getByTestId('flexible-dates-days').locator('legend');
+  private readonly stayOptions = this.flexibleDates.getByTestId('flexible-dates-day');
+  private readonly stayOption = (stay: StayLength) =>
+    this.stayOptions.filter({ has: this.page.getByText(stay, { exact: true }) });
+  private readonly customStay = this.flexibleDates.getByTestId('flexible-dates-custom-days');
+  private readonly nightsInput = this.customStay.locator('input[type="number"]');
+  private readonly checkInDaySelect = this.customStay.locator('select');
+  private readonly monthsBlock = this.flexibleDates.getByTestId('flexible-dates-months');
+  private readonly monthsTitle = this.monthsBlock.locator('#flex-dates-months-title-id');
+  private readonly monthsHint = this.monthsBlock.locator('legend');
+  private readonly monthItems = this.monthsBlock.getByTestId('flexible-dates-month');
+  private readonly monthItem = (month: MonthOption) =>
+    this.monthItems.filter({ hasText: month.short }).filter({ hasText: month.year });
+  private readonly selectedMonths = this.monthItems.locator('input:checked');
+  private readonly selectableMonths = this.monthItems.locator('input:not(:checked):not(:disabled)');
   private readonly occupancyPopup = this.page.getByTestId('occupancy-popup');
   private readonly occupancyDoneButton = this.occupancyPopup.getByRole('button', { name: 'Done' }); // TODO: language-dependent locator, works only for English UI
   protected readonly searchButton = this.root.locator('button[type="submit"]');
@@ -32,6 +55,9 @@ export abstract class SearchComponent extends BaseComponent {
   abstract openDatePicker(): Promise<void>;
   abstract verifyDatesValue(checkIn: TestDate, checkOut: TestDate): Promise<void>;
   abstract verifyOccupancyValue(value: string): Promise<void>;
+  /** Desktop confirms the "I'm flexible" tab with "Select dates", mobile with "Done". */
+  abstract confirmFlexibleDates(): Promise<void>;
+  abstract verifyFlexibleDatesValue(value: string): Promise<void>;
 
   protected async applyDates(): Promise<void> {}
 
@@ -142,6 +168,88 @@ export abstract class SearchComponent extends BaseComponent {
   public async verifyDatesFieldText(value: string): Promise<void> {
     await test.step(`Verify dates field still shows "${value}"`, async () => {
       await expect(this.datesContainer).toHaveText(value);
+    });
+  }
+
+  public async openFlexibleTab(): Promise<void> {
+    await test.step('Open "I\'m flexible" tab', async () => {
+      await this.flexibleTab.click();
+    });
+  }
+
+  public async verifyFlexibleTabContent(): Promise<void> {
+    await test.step('Verify "I\'m flexible" tab shows stay lengths and months', async () => {
+      await expect(this.stayTitle).toHaveText(FLEXIBLE_DATES_TEXTS.stayTitle);
+      await expect(this.stayOptions).toHaveText([...FLEXIBLE_DATES_TEXTS.stayOptions]);
+      await expect(this.monthsTitle).toHaveText(FLEXIBLE_DATES_TEXTS.monthsTitle);
+      await expect(this.monthsHint).toHaveText(FLEXIBLE_DATES_TEXTS.monthsHint);
+    });
+  }
+
+  public async selectStayLength(stay: StayLength): Promise<void> {
+    await test.step(`Select "${stay}" stay length`, async () => {
+      // The radio input is a 1x1 px hidden element, the label is what the user clicks
+      await this.stayOption(stay).locator('label').click();
+    });
+  }
+
+  public async verifyStayLengthSelected(stay: StayLength): Promise<void> {
+    await test.step(`Verify "${stay}" stay length is selected`, async () => {
+      await expect(this.stayOption(stay).getByRole('radio')).toBeChecked();
+    });
+  }
+
+  public async verifyCustomStayFields(): Promise<void> {
+    await test.step('Verify number of nights (1 to 90) and check-in day fields are shown', async () => {
+      await expect(this.nightsInput).toBeVisible();
+      await expect(this.nightsInput).toHaveAttribute('min', '1');
+      await expect(this.nightsInput).toHaveAttribute('max', '90');
+      await expect(this.checkInDaySelect).toBeVisible();
+    });
+  }
+
+  public async setCustomStay({ nights, checkInDay }: CustomStay): Promise<void> {
+    await test.step(`Set ${nights} nights "${checkInDay}"`, async () => {
+      await this.nightsInput.fill(String(nights));
+      await this.checkInDaySelect.selectOption({ label: checkInDay });
+    });
+  }
+
+  public async verifyCustomStay({ nights, checkInDay }: CustomStay): Promise<void> {
+    await test.step(`Verify ${nights} nights "${checkInDay}" are set`, async () => {
+      await expect(this.nightsInput).toHaveValue(String(nights));
+      await expect(this.checkInDaySelect.locator('option:checked')).toHaveText(checkInDay);
+    });
+  }
+
+  public async selectMonths(months: MonthOption[]): Promise<void> {
+    await test.step(`Select months ${months.map(({ short }) => short).join(', ')}`, async () => {
+      for (const month of months) {
+        await this.monthItem(month).click();
+      }
+    });
+  }
+
+  public async verifyMonthsSelected(months: MonthOption[]): Promise<void> {
+    await test.step(`Verify only months ${months.map(({ short }) => short).join(', ')} are selected`, async () => {
+      for (const month of months) {
+        await expect(this.monthItem(month).locator('input')).toBeChecked();
+      }
+      await expect(this.selectedMonths).toHaveCount(months.length);
+    });
+  }
+
+  public async clickDisabledMonth(month: MonthOption): Promise<void> {
+    await test.step(`Click disabled month "${month.short} ${month.year}"`, async () => {
+      // force: Playwright would wait for a disabled month to become enabled; the test checks the click is ignored
+      await this.monthItem(month).click({ force: true });
+    });
+  }
+
+  public async verifyOtherMonthsDisabled(month: MonthOption): Promise<void> {
+    await test.step(`Verify "${month.short} ${month.year}" and all other not selected months are disabled`, async () => {
+      await expect(this.monthItem(month).locator('input')).toBeDisabled();
+      await expect(this.selectableMonths).toHaveCount(0);
     });
   }
 

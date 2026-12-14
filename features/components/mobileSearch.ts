@@ -49,6 +49,19 @@ export class MobileSearchComponent extends SearchComponent {
     });
   }
 
+  public async confirmFlexibleDates(): Promise<void> {
+    await test.step('Click "Done" button', async () => {
+      await this.datesDoneButton.click();
+    });
+  }
+
+  public async verifyFlexibleDatesValue(value: string): Promise<void> {
+    await test.step(`Verify dates field shows "${value}"`, async () => {
+      await expect(this.datesValue).toBeVisible();
+      await expect(this.datesValue).toHaveText(value);
+    });
+  }
+
   public async fillDestination(value: string): Promise<void> {
     await test.step(`Fill in "Destination" input with "${value}" value`, async () => {
       await waitForInteractive(this.destinationContainer);

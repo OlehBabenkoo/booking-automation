@@ -106,3 +106,16 @@ export const toDayMonthRangeSource = (checkIn: TestDate, checkOut: TestDate): st
 
 export const nightsBetween = (checkIn: TestDate, checkOut: TestDate): number =>
   Math.round((fromIso(checkOut.iso).getTime() - fromIso(checkIn.iso).getTime()) / MS_PER_DAY);
+
+export type MonthOption = { short: string; year: string };
+
+// en-US: en-GB shortens September to "Sept", Booking.com shows "Sep"
+const monthShortFormat = new Intl.DateTimeFormat('en-US', { month: 'short' });
+
+/** Month option of the "I'm flexible" tab, e.g. { short: 'Dec', year: '2026' }; `offset` counts from now. */
+export const monthOption = (offset = 0): MonthOption => {
+  const date = new Date();
+  const month = new Date(date.getFullYear(), date.getMonth() + offset, 1);
+
+  return { short: monthShortFormat.format(month), year: String(month.getFullYear()) };
+};

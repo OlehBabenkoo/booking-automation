@@ -3,6 +3,8 @@ import {
   earlierDaysOfMonth,
   earliestCheckInDate,
   isSameMonth,
+  type MonthOption,
+  monthOption,
   monthTitle,
   nightsBetween,
   toDayMonthRangeSource,
@@ -84,3 +86,51 @@ export const getPastDatesData = () => {
     months: [monthTitle(0), monthTitle(1)],
   };
 };
+
+export const FLEXIBLE_DATES_TEXTS = {
+  stayTitle: 'How long do you want to stay?',
+  stayOptions: ['A weekend', 'A week', 'A month', 'Other'],
+  monthsTitle: 'When do you want to go?',
+  monthsHint: 'Select up to 3 months',
+} as const;
+
+export type StayLength = (typeof FLEXIBLE_DATES_TEXTS.stayOptions)[number];
+
+export type CustomStay = { nights: number; checkInDay: string };
+
+export type FlexibleStay = { stay: StayLength; custom?: CustomStay; datesText: string };
+
+const formatMonths = (months: MonthOption[]): string => months.map(({ short }) => short).join(', ');
+
+/** TC-SEARCH-005 data: the current month and the next 2 months, plus the 4th month that must stay disabled. */
+export const getFlexibleSearch = () => {
+  const months = [monthOption(0), monthOption(1), monthOption(2)];
+  const monthsText = formatMonths(months);
+  const { destination, occupancy } = getLvivSearch();
+
+  return {
+    destination,
+    adults: pluralize(occupancy.adults, OCCUPANCY_FORMS.adults),
+    months,
+    extraMonth: monthOption(3),
+    stays: [
+      { stay: 'A weekend', datesText: `A weekend in ${monthsText} (1 night)` },
+      { stay: 'A week', datesText: `A week in ${monthsText} (5 nights)` },
+      { stay: 'A month', datesText: `A month in ${monthsText} (28 nights)` },
+      {
+        stay: 'Other',
+        custom: { nights: 3, checkInDay: 'From Friday' },
+        datesText: `3 nights in ${monthsText}`,
+      },
+    ] satisfies FlexibleStay[],
+  };
+};
+
+const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Mobile Search Results summary, e.g. "Lviv A week in Dec, Jan, Feb (5 nights) · 2 adults". */
+export const toFlexibleSummaryPattern = (
+  destinationName: string,
+  datesText: string,
+  adults: string,
+): RegExp => new RegExp(`^${destinationName}\\s*${escapeRegExp(datesText)}\\s*·\\s*${adults}$`);
