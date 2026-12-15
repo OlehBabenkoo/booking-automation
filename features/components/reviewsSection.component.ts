@@ -4,7 +4,6 @@ import { BaseComponent } from './common/base.component';
 export class ReviewsSectionComponent extends BaseComponent {
   private readonly categoriesSubsection: Locator;
   // Built from categoriesSubsection, which is only assigned in the constructor, so these are assigned there too
-  private readonly categoriesTitle: Locator;
   private readonly categoryItems: Locator;
   private readonly showMoreCategoriesButton: Locator;
   private readonly reviewScore = this.root.getByTestId('review-score-component');
@@ -21,11 +20,10 @@ export class ReviewsSectionComponent extends BaseComponent {
 
   constructor(page: Page, isMobile: boolean) {
     super(page.getByTestId(isMobile ? 'PropertyReviewsRegionBlockMobile' : 'PropertyReviewsRegionBlock'));
+    // Desktop: found by the group name, not by the "Categories" title: one A/B variant (seen in CI) has no title
     this.categoriesSubsection = isMobile
       ? this.root.getByTestId('ReviewSubscoresMobile')
-      : this.root.getByRole('group').filter({ has: this.page.getByTestId('ReviewSubscoresDesktop') });
-    // Desktop only: on mobile the subsection has no title
-    this.categoriesTitle = this.categoriesSubsection.getByRole('heading', { name: 'Categories' });
+      : this.root.getByRole('group', { name: 'Review categories' });
     this.categoryItems = this.categoriesSubsection.getByTestId('review-subscore');
     // Mobile only: initially only some of the categories are rendered
     this.showMoreCategoriesButton = this.categoriesSubsection.getByTestId('review-summary-toggle-btn');
@@ -60,9 +58,9 @@ export class ReviewsSectionComponent extends BaseComponent {
     });
   }
 
-  async checkCategoriesTitleIsShown(): Promise<void> {
-    await test.step('Check the Categories title is shown', async () => {
-      await expect(this.categoriesTitle).toBeVisible();
+  async checkCategoriesSubsectionIsShown(): Promise<void> {
+    await test.step('Check the Categories subsection is shown', async () => {
+      await expect(this.categoriesSubsection).toBeVisible();
     });
   }
 

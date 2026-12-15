@@ -174,7 +174,7 @@ test.describe('Accommodation details tests', {
       });
 
       await test.step('6. Look at the Categories subsection.', async () => {
-        await accommodationPage.reviewsSection.checkCategoriesTitleIsShown();
+        await accommodationPage.reviewsSection.checkCategoriesSubsectionIsShown();
         await accommodationPage.reviewsSection.checkCategoriesAreShown(REVIEW_CATEGORIES);
       });
 
