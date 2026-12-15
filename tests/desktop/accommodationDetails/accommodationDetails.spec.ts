@@ -29,9 +29,7 @@ test.describe('Accommodation details tests', {
       await searchComponent.setOccupancy(occupancy);
       await searchComponent.clickSearch();
       await searchResultsPage.verifyOpened();
-      accommodationPage = await propertyCardComponent.clickPropertyCardTitleWithName(
-        testProperty.propertyName,
-      );
+      accommodationPage = await propertyCardComponent.selectPropertyCard(testProperty.propertyName);
     });
 
     test('TC-DETAILS-001 - Property gallery: browse images in the modal and use “Reserve now” from it', async () => {

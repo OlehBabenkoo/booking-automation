@@ -29,9 +29,7 @@ test.describe('Accommodation details tests', {
       await searchComponent.setOccupancy(occupancy);
       await searchComponent.clickSearch();
       await searchResultsPage.verifyOpened();
-      accommodationPage = await propertyCardComponent.clickPropertyCardTitleWithName(
-        testProperty.propertyName,
-      );
+      accommodationPage = await propertyCardComponent.selectPropertyCard(testProperty.propertyName);
     });
 
     test('TC-DETAILS-003 - Map widget: open the property location on the map and close it', async () => {

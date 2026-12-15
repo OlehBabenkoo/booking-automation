@@ -5,6 +5,12 @@ import { BaseComponent } from './common/base.component';
 export class PropertyCardComponent extends BaseComponent {
   private readonly seeAvailabilityButton = this.root.getByTestId('availability-cta-btn');
   private readonly propertyCardTitle = this.root.getByTestId('title');
+  // Fallback to the heading: one mobile layout seems to have no "title" test id (nests the heading in the link)
+  private readonly propertyCardTitleWithName = (name: string) =>
+    this.propertyCardTitle
+      .filter({ hasText: name })
+      .or(this.root.page().getByRole('heading', { name }))
+      .first();
 
   constructor(
     page: Page,
@@ -13,26 +19,21 @@ export class PropertyCardComponent extends BaseComponent {
     super(page.getByTestId('property-card'));
   }
 
-  async clickFirstPropertyCardTitle(): Promise<AccommodationPage> {
-    return test.step('Click the first property card title', async () => {
-      return this.openAccommodationFromTitle(this.propertyCardTitle.first());
+  async selectFirstPropertyCard(): Promise<AccommodationPage> {
+    return test.step('Select the first property card', async () => {
+      return this.clickAndOpenAccommodation(this.propertyCardTitle.first());
     });
   }
 
-  async clickPropertyCardTitleWithName(name: string): Promise<AccommodationPage> {
-    return test.step(`Click the "${name}" property card title`, async () => {
-      // Fallback to the heading: one mobile layout seems to have no "title" test id (nests the heading in the link)
-      const title = this.propertyCardTitle
-        .filter({ hasText: name })
-        .or(this.root.page().getByRole('heading', { name }))
-        .first();
-      return this.openAccommodationFromTitle(title);
+  async selectPropertyCard(name: string): Promise<AccommodationPage> {
+    return test.step(`Select the "${name}" property card`, async () => {
+      return this.clickAndOpenAccommodation(this.propertyCardTitleWithName(name));
     });
   }
 
   // Depending on the browser, the property opens in a new tab (desktop, iOS Safari) or in the same tab (Android Chrome),
   // so whichever happens first is used.
-  private async openAccommodationFromTitle(title: Locator): Promise<AccommodationPage> {
+  private async clickAndOpenAccommodation(title: Locator): Promise<AccommodationPage> {
     const page = this.root.page();
     const accommodationTab = Promise.race([
       page.waitForEvent('popup'),
