@@ -17,6 +17,7 @@ import { RoomTableComponent } from './roomTable.component';
 import { SearchComponent } from './search';
 import { UserDetailsComponent } from './userDetails.component';
 import { DiscountOfferModal } from './discountOfferModal';
+import { VerificationCodeForm } from './verificationCodeForm';
 
 export {
   DesktopHeaderComponent,
@@ -38,4 +39,5 @@ export {
   SearchComponent,
   UserDetailsComponent,
   DiscountOfferModal,
+  VerificationCodeForm,
 };
