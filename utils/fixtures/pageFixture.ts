@@ -21,6 +21,8 @@ export const pageTest = base.extend<PageTestFixture>({
 
   accommodationPage: async ({ page, isMobile }, use) => {
     await use(new pages.AccommodationPage(page, isMobile));
+  },
+
   signInPage: async ({ page, isMobile }, use) => {
     await use(new pages.SignInPage(page, isMobile));
   },
@@ -30,7 +32,6 @@ export const pageTest = base.extend<PageTestFixture>({
   closePromoSheet: [
     async ({ page }, use) => {
       const promoSheet = page.getByTestId('context-sheet-cont');
-
       await page.addLocatorHandler(promoSheet, async () => {
         // dispatchEvent, not click: on desktop the discount modal can cover the sheet and catch a real click
         await promoSheet.getByRole('button', { name: 'Close sheet' }).dispatchEvent('click');
