@@ -40,6 +40,19 @@ export const getLvivSearch = () => ({
   occupancy: { adults: 2, children: 0, rooms: 1 } satisfies Occupancy,
 });
 
+export const getZvenyhorodkaSearch = () => ({
+  destinationText: 'Zvenyhorodka',
+  destination: {
+    name: 'Zvenyhorodka',
+    region: 'Cherkasy, Ukraine',
+    fullName: 'Zvenyhorodka, Cherkasy, Ukraine',
+  },
+  checkIn: daysFromToday(30),
+  checkOut: daysFromToday(32),
+  occupancy: { adults: 1, children: 0, rooms: 1 } satisfies Occupancy,
+  propertyName: 'Home Aparts for us',
+});
+
 export type SearchData = ReturnType<typeof getLvivSearch>;
 
 export const toSearchSummaryPattern = ({ destination, checkIn, checkOut, occupancy }: SearchData): RegExp => {

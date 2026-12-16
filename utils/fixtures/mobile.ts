@@ -8,6 +8,7 @@ type MobileComponentFixture = {
   headerComponent: components.MobileHeaderComponent;
   languageSelectionModal: components.LanguageSelectionModal;
   searchComponent: components.MobileSearchComponent;
+  propertyCardComponent: components.PropertyCardComponent;
 };
 
 const mobileComponentTest = base.extend<MobileComponentFixture>({
@@ -21,6 +22,10 @@ const mobileComponentTest = base.extend<MobileComponentFixture>({
 
   searchComponent: async ({ page }, use) => {
     await use(new components.MobileSearchComponent(page));
+  },
+
+  propertyCardComponent: async ({ page }, use) => {
+    await use(new components.PropertyCardComponent(page, true));
   },
 });
 
