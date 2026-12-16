@@ -106,7 +106,7 @@ test.describe('Accommodation details tests', {
       });
     });
 
-    test('TC-DETAILS-005 - Availability table displays apartment types with price, conditions and quantity selector', async () => {
+    test('TC-DETAILS-006 - Availability table displays apartment types with price, conditions and quantity selector', async () => {
       await test.step('1. Scroll down to the Availability section.', async () => {
         await accommodationPage.roomTable.scrollDownToTheAvailabilityTable();
       });
