@@ -26,7 +26,8 @@ export class MapModalComponent extends BaseComponent {
   async checkInformationWindowTitle(propertyName: string): Promise<void> {
     await test.step(`Check the information window title is "${propertyName}"`, async () => {
       // The info window container has different test ids across layouts and page variants, so the window is checked by its title
-      await expect(this.informationWindowTitle).toBeVisible();
+      // The map loads slowly in WebKit on CI, and the info window appears only after the map is loaded
+      await expect(this.informationWindowTitle).toBeVisible({ timeout: 15_000 });
       await expect(this.informationWindowTitle).toHaveText(propertyName);
     });
   }

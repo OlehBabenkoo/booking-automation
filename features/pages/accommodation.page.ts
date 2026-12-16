@@ -81,7 +81,14 @@ export class AccommodationPage {
 
   async clickMapEntryPoint(): Promise<void> {
     await test.step('Click map entry point', async () => {
-      await this.mapEntryPoint.click();
+      // In WebKit on CI the button can be clicked before the page finishes hydrating and nothing opens, so click again until the map opens.
+      // The visibility check prevents a second click when the map opened late: the overlay would block it until the test timeout
+      await expect(async () => {
+        if (!(await this.mapModal.rootEl.isVisible())) {
+          await this.mapEntryPoint.click();
+        }
+        await expect(this.mapModal.rootEl).toBeVisible({ timeout: 2000 });
+      }).toPass();
     });
   }
 
