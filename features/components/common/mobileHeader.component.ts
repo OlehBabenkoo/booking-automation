@@ -4,6 +4,7 @@ import { HeaderComponent } from './header.component';
 export class MobileHeaderComponent extends HeaderComponent {
   private readonly burgerMenuButton = this.root.getByTestId('header-mobile-menu-button');
   private readonly burgerMenu = this.page.getByTestId('header-mobile-menu-modal');
+  private readonly closeBurgerMenuButton = this.burgerMenu.getByTestId('header-mobile-menu-modal-close');
   protected readonly languagePickerButton = this.burgerMenu.getByTestId(
     'header-mobile-menu-language-picker-menu-item',
   );
@@ -18,6 +19,13 @@ export class MobileHeaderComponent extends HeaderComponent {
     if (!(await this.burgerMenu.isVisible())) {
       await this.openBurgerMenu();
     }
+  }
+
+  protected async hideLanguagePicker(): Promise<void> {
+    await test.step('Close the burger menu', async () => {
+      await this.closeBurgerMenuButton.click();
+      await expect(this.burgerMenu).toBeHidden();
+    });
   }
 
   async openBurgerMenu(): Promise<void> {

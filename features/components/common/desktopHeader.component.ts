@@ -15,6 +15,10 @@ export class DesktopHeaderComponent extends HeaderComponent {
     // The language picker is always visible in the desktop header
   }
 
+  protected async hideLanguagePicker(): Promise<void> {
+    // Nothing to close: the language picker is always visible in the desktop header
+  }
+
   async checkRegistrationTranslation(language: Language): Promise<void> {
     await test.step(`Verify registration bar is translated into ${language}`, async () => {
       const texts = HEADER_TRANSLATIONS[language];

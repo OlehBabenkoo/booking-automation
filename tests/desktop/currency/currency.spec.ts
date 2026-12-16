@@ -1,4 +1,5 @@
 import { test } from '@utils/fixtures/desktop';
+import { CheckoutPage } from '@features/pages';
 import { hideWebdriverFlag } from '@utils/helpers/browser';
 import { CURRENCIES } from '@utils/testData/currencies';
 import { FAKE_GUEST } from '@utils/testData/guest';
@@ -50,8 +51,9 @@ test.describe('Currency Selector', {
     currencySelectionModal,
     searchComponent,
     searchResultsPage,
+    isMobile,
   }) => {
-    // The flow goes through 4 pages of the live site and often takes longer than the default 60 s
+    // 4 pages of the live site: longer than the default 60 s
     test.slow();
     const { destinationText, destination, checkIn, checkOut } = getLvivSearch();
 
@@ -86,15 +88,17 @@ test.describe('Currency Selector', {
 
     const checkoutPage =
       await test.step('4. In the "Availability" table, select 1 for the first room and click "I\'ll reserve"', async () => {
-        await propertyPage.selectFirstRoom(1);
-        const checkout = await propertyPage.reserve();
+        await propertyPage.selectFirstRoom();
+        await propertyPage.reserve();
+        const checkout = new CheckoutPage(propertyPage.page, isMobile);
+        await checkout.verifyOpened();
         await checkout.checkStep('Your details');
         await checkout.header.checkCurrencyInHeader(poundSterling);
         await checkout.checkTotalShownIn(poundSterling.symbol);
         return checkout;
       });
 
-    // "Next: Final details" opens the "Finish booking" step. "Complete booking" is never clicked: no real booking is made
+    // "Complete booking" is never clicked: no real booking is made
     await test.step('5. Fill in the guest details from the test data and click "Next: Final details"', async () => {
       await checkoutPage.fillGuestDetails(FAKE_GUEST);
       await checkoutPage.goToFinalDetails();

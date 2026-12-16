@@ -26,6 +26,9 @@ export abstract class HeaderComponent extends BaseComponent {
   /** Makes the language picker button reachable (e.g. opens the burger menu on mobile). */
   protected abstract revealLanguagePicker(): Promise<void>;
 
+  /** Closes what revealLanguagePicker() opened (e.g. the burger menu on mobile), so it does not cover the page. */
+  protected abstract hideLanguagePicker(): Promise<void>;
+
   async checkMenubarTranslations(language: Language): Promise<void> {
     await test.step(`Verify the menu bar elements are translated into ${language}`, async () => {
       const texts = MENUBAR_TRANSLATION[language];
@@ -83,6 +86,7 @@ export abstract class HeaderComponent extends BaseComponent {
     await test.step(`Verify the header shows "${currency.code}"`, async () => {
       await this.revealLanguagePicker();
       await expect(this.currencyPickerButton).toContainText(currency.code);
+      await this.hideLanguagePicker();
     });
   }
 

@@ -1,26 +1,36 @@
 import { expect, Locator, Page, test } from '@playwright/test';
-import { DesktopHeaderComponent } from '@features/components';
+import { DesktopHeaderComponent, type HeaderComponent, MobileHeaderComponent } from '@features/components';
 import type { Currency } from '@utils/testData/currencies';
 import { pricePattern } from '@utils/prices';
-import { CheckoutPage } from './checkout.page';
 
-/** Property page. Opened in a new tab from the search results; desktop layout only for now. */
 export class PropertyPage {
-  readonly header: DesktopHeaderComponent;
+  readonly header: HeaderComponent;
   private readonly availabilitySection: Locator;
   private readonly roomsTable: Locator;
+  private readonly firstRoomQuantitySelect: Locator;
+  private readonly firstRoomReserveButton: Locator;
   private readonly reserveButton: Locator;
+  private readonly pricesConvertedNote = (code: string) =>
+    this.page.getByText(`Prices converted to ${code}`).first();
+  private readonly roomPrice = (symbol: string) => this.roomsTable.getByText(pricePattern(symbol)).first();
 
-  constructor(public readonly page: Page) {
-    this.header = new DesktopHeaderComponent(page);
-    this.availabilitySection = this.page.locator('#availability_target');
-    this.roomsTable = this.page.locator('#hprt-table');
-    this.reserveButton = this.page
-      // Booking labels the button "I'll reserve" (straight or curly apostrophe, with extra hidden text in its
-      // accessible name) or just "Reserve", depending on the property page version.
-      // Exact "Reserve" leaves out the "Reserve 1 room for £109" button at the top of the page.
-      .getByRole('button', { name: /I['’]ll reserve|^Reserve$/ })
-      .filter({ visible: true });
+  constructor(
+    public readonly page: Page,
+    private readonly isMobile: boolean,
+  ) {
+    this.header = isMobile ? new MobileHeaderComponent(page) : new DesktopHeaderComponent(page);
+    const roomCards = this.page.getByTestId('room-card');
+    this.availabilitySection = isMobile ? roomCards.first() : this.page.locator('#availability_target');
+    this.roomsTable = isMobile ? roomCards : this.page.locator('#hprt-table');
+    this.firstRoomQuantitySelect = this.roomsTable.locator('select').first();
+    this.firstRoomReserveButton = roomCards.first().getByTestId('reserve-button').first();
+    this.reserveButton = isMobile
+      ? this.page.getByTestId('next-step-button').filter({ visible: true })
+      : this.page
+          // "I'll reserve" (straight or curly apostrophe) or "Reserve", depending on the page version;
+          // exact "Reserve" leaves out the "Reserve 1 room for £109" button at the top
+          .getByRole('button', { name: /I['’]ll reserve|^Reserve$/ })
+          .filter({ visible: true });
   }
 
   async verifyOpened(): Promise<void> {
@@ -31,27 +41,26 @@ export class PropertyPage {
 
   async checkAvailabilityPricesIn(currency: Currency & { symbol: string }): Promise<void> {
     await test.step(`Verify the Availability section shows prices in ${currency.code}`, async () => {
-      // The section is far down the page and its content loads when it scrolls into view.
-      // #availability_target only marks where the section starts, so the texts are searched on the page.
+      // The section content loads only when it scrolls into view
       await this.availabilitySection.scrollIntoViewIfNeeded();
-      await expect(this.page.getByText(`Prices converted to ${currency.code}`).first()).toBeVisible();
-      await expect(this.roomsTable.getByText(pricePattern(currency.symbol)).first()).toBeVisible();
+      await expect(this.pricesConvertedNote(currency.code)).toBeVisible();
+      await expect(this.roomPrice(currency.symbol)).toBeVisible();
     });
   }
 
-  async selectFirstRoom(quantity: number): Promise<void> {
-    await test.step(`Select ${quantity} for the first room in the Availability table`, async () => {
-      await this.roomsTable.locator('select').first().selectOption(String(quantity));
+  async selectFirstRoom(): Promise<void> {
+    await test.step('Select 1 for the first room', async () => {
+      if (this.isMobile) {
+        await this.firstRoomReserveButton.click();
+      } else {
+        await this.firstRoomQuantitySelect.selectOption('1');
+      }
     });
   }
 
-  async reserve(): Promise<CheckoutPage> {
-    return test.step('Click "I\'ll reserve"', async () => {
+  async reserve(): Promise<void> {
+    await test.step(`Click "${this.isMobile ? 'Next step' : "I'll reserve"}"`, async () => {
       await this.reserveButton.first().click();
-      // The checkout opens on secure.booking.com and often takes longer than the default 5 s
-      await this.page.waitForURL(/\/book\.html/, { timeout: 30_000 });
-
-      return new CheckoutPage(this.page);
     });
   }
 }
