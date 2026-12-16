@@ -1,11 +1,14 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { waitForInteractive } from '@utils/helpers/browser';
 import { HEADER_TRANSLATIONS, type Language, MENUBAR_TRANSLATION } from '@utils/testData/languages';
+import type { Currency } from '@utils/testData/currencies';
 import { BaseComponent } from './base.component';
 
 export abstract class HeaderComponent extends BaseComponent {
   protected abstract readonly languagePickerButton: Locator;
   protected abstract readonly languageModal: Locator;
+  protected abstract readonly currencyPickerButton: Locator;
+  protected abstract readonly currencyModal: Locator;
   protected abstract readonly signInButton: Locator;
 
   private readonly accommodationButton = this.root.locator('[id="accommodations"]');
@@ -22,6 +25,9 @@ export abstract class HeaderComponent extends BaseComponent {
 
   /** Makes the language picker button reachable (e.g. opens the burger menu on mobile). */
   protected abstract revealLanguagePicker(): Promise<void>;
+
+  /** Closes what revealLanguagePicker() opened (e.g. the burger menu on mobile), so it does not cover the page. */
+  protected abstract hideLanguagePicker(): Promise<void>;
 
   async checkMenubarTranslations(language: Language): Promise<void> {
     await test.step(`Verify the menu bar elements are translated into ${language}`, async () => {
@@ -62,6 +68,25 @@ export abstract class HeaderComponent extends BaseComponent {
         }
         await expect(this.languageModal).toBeVisible({ timeout: 2_000 });
       }).toPass({ timeout: 15_000 });
+    });
+  }
+
+  /** Only clicks the currency picker; CurrencySelectionModal.verifyOpened() checks that the dialog opened. */
+  async openCurrencySelectionModal(): Promise<void> {
+    await test.step('Click the currency picker in the header', async () => {
+      // The currency picker sits next to the language picker (in the burger menu on mobile)
+      await this.revealLanguagePicker();
+      // A click before the header is hydrated is ignored, so wait until it can react
+      await waitForInteractive(this.currencyPickerButton);
+      await this.currencyPickerButton.click();
+    });
+  }
+
+  async checkCurrencyInHeader(currency: Currency): Promise<void> {
+    await test.step(`Verify the header shows "${currency.code}"`, async () => {
+      await this.revealLanguagePicker();
+      await expect(this.currencyPickerButton).toContainText(currency.code);
+      await this.hideLanguagePicker();
     });
   }
 

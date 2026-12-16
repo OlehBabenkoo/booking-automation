@@ -5,12 +5,18 @@ import { HeaderComponent } from './header.component';
 export class DesktopHeaderComponent extends HeaderComponent {
   protected readonly languagePickerButton = this.root.getByTestId('header-language-picker-trigger');
   protected readonly languageModal = this.page.getByTestId('selection-modal');
+  protected readonly currencyPickerButton = this.root.getByTestId('header-currency-picker-trigger');
+  protected readonly currencyModal = this.page.locator('#header_currency_picker');
   private readonly listPropertyButton = this.root.getByTestId('header-custom-action-button');
   private readonly signUpButton = this.root.getByTestId('header-sign-up-button');
   protected readonly signInButton = this.root.getByTestId('header-sign-in-button');
 
   protected async revealLanguagePicker(): Promise<void> {
     // The language picker is always visible in the desktop header
+  }
+
+  protected async hideLanguagePicker(): Promise<void> {
+    // Nothing to close: the language picker is always visible in the desktop header
   }
 
   async checkRegistrationTranslation(language: Language): Promise<void> {
