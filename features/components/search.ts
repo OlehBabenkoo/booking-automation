@@ -1,5 +1,6 @@
 import { expect, type Locator, test } from '@playwright/test';
 import type { MonthOption, TestDate } from '@utils/dates';
+import { waitForInteractive } from '@utils/helpers/browser';
 import { type Language, SEARCHBOX_TRANSLATIONS } from '@utils/testData/languages';
 import {
   type CustomStay,
@@ -28,6 +29,7 @@ export abstract class SearchComponent extends BaseComponent {
   private readonly suggestionsList = this.page.locator('#autocomplete-results');
   private readonly suggestion = (name: string, region: string) =>
     this.suggestionsList.getByRole('option', { name: `${name} ${region}`, exact: true });
+  private readonly firstSuggestion = this.suggestionsList.getByRole('option').first();
   protected readonly datePicker = this.page.getByTestId('searchbox-datepicker-calendar');
   private readonly dateCell = (date: TestDate) => this.datePicker.locator(`[data-date="${date.iso}"]`);
   private readonly selectedDateCells = this.datePicker.locator('[data-date][aria-checked="true"]');
@@ -65,6 +67,8 @@ export abstract class SearchComponent extends BaseComponent {
   private readonly decreaseButton = (counter: OccupancyCounter) => this.counterButtons(counter).first();
   private readonly increaseButton = (counter: OccupancyCounter) => this.counterButtons(counter).last();
   private readonly childAgeFields = this.occupancyPopup.getByTestId('kids-ages-select');
+  private readonly childAgeSelects = this.childAgeFields.locator('select');
+  private readonly childAgeError = this.childAgeFields.getByRole('alert');
   protected readonly searchButton = this.root.locator('button[type="submit"]');
 
   /** The dates field differs between layouts: empty on desktop, pre-filled with today/tomorrow on mobile. */
@@ -80,8 +84,7 @@ export abstract class SearchComponent extends BaseComponent {
 
   protected async applyDates(): Promise<void> {}
 
-  /** Only desktop shows the check-in date in the dates field before "Done"; on mobile the field updates on "Done". */
-  protected async checkDatesFieldShowsCheckInOnly(_checkIn: TestDate): Promise<void> {}
+  protected abstract checkDatesFieldShowsCheckInOnly(checkIn: TestDate): Promise<void>;
 
   protected destinationPlaceholder(language: Language): string {
     return SEARCHBOX_TRANSLATIONS[language].searchBoxDestinationPlaceholderText;
@@ -96,6 +99,12 @@ export abstract class SearchComponent extends BaseComponent {
   public async verifySuggestion(name: string, region: string): Promise<void> {
     await test.step(`Verify suggestion "${name} ${region}" is visible in the suggestions list`, async () => {
       await expect(this.suggestion(name, region)).toBeVisible();
+    });
+  }
+
+  public async verifyFirstSuggestion(name: string, region: string): Promise<void> {
+    await test.step(`Verify the first suggestion is "${name} ${region}"`, async () => {
+      await expect(this.firstSuggestion).toHaveAccessibleName(`${name} ${region}`);
     });
   }
 
@@ -286,6 +295,8 @@ export abstract class SearchComponent extends BaseComponent {
 
   public async openOccupancy(): Promise<void> {
     await test.step('Open occupancy selector', async () => {
+      // A click before React hydration is lost and the occupancy selector stays closed (flaky without this wait)
+      await waitForInteractive(this.occupancyButton);
       await this.occupancyButton.click();
     });
   }
@@ -335,9 +346,48 @@ export abstract class SearchComponent extends BaseComponent {
     });
   }
 
+  public async verifyChildAgeOptions(options: string[]): Promise<void> {
+    await test.step('Verify the age list of the first child', async () => {
+      await expect(this.childAgeSelects.first().locator('option')).toHaveText(options);
+    });
+  }
+
+  public async selectChildAges(ages: string[]): Promise<void> {
+    await test.step(`Select child ages "${ages.join('", "')}"`, async () => {
+      for (const [index, age] of ages.entries()) {
+        await this.childAgeSelects.nth(index).selectOption({ label: age });
+      }
+    });
+  }
+
+  public async verifyChildAges(ages: string[]): Promise<void> {
+    await test.step(`Verify child age fields show "${ages.join('", "')}"`, async () => {
+      await expect(this.childAgeSelects.locator('option:checked')).toHaveText(ages);
+    });
+  }
+
+  public async verifyChildAgeError(message: string): Promise<void> {
+    await test.step(`Verify child age field is highlighted with "${message}" message`, async () => {
+      await expect(this.childAgeSelects).toHaveAttribute('aria-invalid', 'true');
+      await expect(this.childAgeError).toHaveText(message);
+    });
+  }
+
+  public async verifyOccupancyDoneDisabled(): Promise<void> {
+    await test.step('Verify "Done" button in occupancy selector is disabled', async () => {
+      await expect(this.occupancyDoneButton).toBeDisabled();
+    });
+  }
+
   public async clickSearch(): Promise<void> {
     await test.step('Click "Search" button', async () => {
       await this.searchButton.click();
+    });
+  }
+
+  public async verifySearchNotStarted(): Promise<void> {
+    await test.step('Verify search is not started: Home page stays open', async () => {
+      await expect(this.page).toHaveURL(/\/index\./);
     });
   }
 

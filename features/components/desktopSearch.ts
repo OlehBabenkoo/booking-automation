@@ -6,6 +6,7 @@ import { SearchComponent } from './search';
 export class DesktopSearchComponent extends SearchComponent {
   protected readonly destinationContainer = this.root.getByTestId('destination-container');
   protected readonly destinationInput = this.root.locator('#searchbox-horizontal-destination-input');
+  private readonly destinationError = this.root.locator('#destination-error-message');
   protected readonly datesContainer = this.root.getByTestId('searchbox-dates-container');
   private readonly checkInDisplay = this.root.getByTestId('date-display-field-start');
   private readonly checkOutDisplay = this.root.getByTestId('date-display-field-end');
@@ -52,6 +53,18 @@ export class DesktopSearchComponent extends SearchComponent {
   public async fillDestination(value: string): Promise<void> {
     await test.step(`Fill in "Destination" input with "${value}" value`, async () => {
       await this.destinationInput.fill(value);
+    });
+  }
+
+  public async verifyDestinationError(message: string): Promise<void> {
+    await test.step(`Verify "${message}" error is shown`, async () => {
+      await expect(this.destinationError).toHaveText(message);
+    });
+  }
+
+  public async verifyOccupancyFieldFocused(): Promise<void> {
+    await test.step('Verify occupancy field is focused', async () => {
+      await expect(this.occupancyButton).toBeFocused();
     });
   }
 

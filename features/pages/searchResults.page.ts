@@ -38,7 +38,9 @@ export class SearchResultsPage {
   public async verifySearchParams(expected: Record<string, string>): Promise<void> {
     await test.step('Verify search parameters in the URL', async () => {
       const params = new URL(this.page.url()).searchParams;
-      const actual = Object.fromEntries(Object.keys(expected).map((name) => [name, params.get(name)]));
+      const actual = Object.fromEntries(
+        Object.keys(expected).map((name) => [name, params.getAll(name).join(',')]),
+      );
 
       expect(actual).toEqual(expected);
     });
