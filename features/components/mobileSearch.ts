@@ -27,6 +27,10 @@ export class MobileSearchComponent extends SearchComponent {
     super(page.locator('#SearchBoxMobile form'));
   }
 
+  protected async checkDatesFieldShowsCheckInOnly(checkIn: TestDate): Promise<void> {
+    await expect(this.datesValue).toHaveText(new RegExp(`^${checkIn.display} \\d{4} - Check-out date$`)); // TODO: language-dependent, works only for English UI
+  }
+
   // The mobile dates field is pre-filled with today/tomorrow, so only its translated title is checked
   protected async checkDatesTranslation(language: Language): Promise<void> {
     await expect(this.datesButton).toHaveAccessibleName(SEARCHBOX_TRANSLATIONS[language].searchBoxDatesTitle);
@@ -46,14 +50,6 @@ export class MobileSearchComponent extends SearchComponent {
       // A click before React hydration is lost and the date picker stays closed (flaky without this wait)
       await waitForInteractive(this.datesButton);
       await this.datesButton.click();
-    });
-  }
-
-  public override async openOccupancy(): Promise<void> {
-    await test.step('Open occupancy selector', async () => {
-      // A click before React hydration is lost and the occupancy selector stays closed (flaky without this wait)
-      await waitForInteractive(this.occupancyButton);
-      await this.occupancyButton.click();
     });
   }
 
