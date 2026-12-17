@@ -15,5 +15,6 @@ export const TAG = {
     serhiiHoncharuk: '@serhii.honcharuk',
     dmytroAtchalko: '@dmytro.atchalko',
     olehBabenko: '@oleh.babenko',
+    marynaAzhazh: '@maryna.azhazh',
   },
 } as const;
