@@ -38,8 +38,13 @@ export class MobileHeaderComponent extends HeaderComponent {
 
   async closeBurgerMenu(): Promise<void> {
     await test.step('Close the burger menu', async () => {
-      await this.closeBurgerMenuButton.click();
-      await expect(this.burgerMenu).toBeHidden();
+      // Same as opening: the click can be ignored while the menu is still animating, so retry until it's closed
+      await expect(async () => {
+        if (await this.burgerMenu.isVisible()) {
+          await this.closeBurgerMenuButton.click();
+        }
+        await expect(this.burgerMenu).toBeHidden({ timeout: 5_000 });
+      }).toPass({ timeout: 20_000 });
     });
   }
 }
