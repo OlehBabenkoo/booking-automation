@@ -2,6 +2,7 @@ import { expect, Page, test } from '@playwright/test';
 import type { TestDate } from '@utils/dates';
 import { type Language, SEARCHBOX_TRANSLATIONS } from '@utils/testData/languages';
 import { SearchComponent } from './search';
+import { waitForInteractive } from '@utils/helpers/browser';
 
 export class DesktopSearchComponent extends SearchComponent {
   protected readonly destinationContainer = this.root.getByTestId('destination-container');
@@ -22,6 +23,7 @@ export class DesktopSearchComponent extends SearchComponent {
 
   public async fillDestination(value: string): Promise<void> {
     await test.step(`Fill in "Destination" input with "${value}" value`, async () => {
+      await waitForInteractive(this.destinationContainer);
       await this.destinationInput.fill(value);
     });
   }

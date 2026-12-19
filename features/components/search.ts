@@ -18,9 +18,8 @@ export abstract class SearchComponent extends BaseComponent {
   protected readonly datePicker = this.page.getByTestId('searchbox-datepicker-calendar');
   private readonly dateCell = (date: TestDate) => this.datePicker.locator(`[data-date="${date.iso}"]`);
   private readonly occupancyPopup = this.page.getByTestId('occupancy-popup');
-  private readonly occupancyDoneButton = this.occupancyPopup.getByRole('button', { name: 'Done' }); // TODO: language-dependent locator, works only for English UI
+  private readonly occupancyDoneButton = this.occupancyPopup.getByRole('button', { name: /^(Done|Готово)$/ }); // UI language changes in language tests: English and Ukrainian are covered
   protected readonly searchButton = this.root.locator('button[type="submit"]');
-
   /** The dates field differs between layouts: empty on desktop, pre-filled with today/tomorrow on mobile. */
   protected abstract checkDatesTranslation(language: Language): Promise<void>;
 
@@ -110,6 +109,7 @@ export abstract class SearchComponent extends BaseComponent {
       for (const { locator, expected } of checks) {
         await expect(locator).toHaveText(expected);
       }
+
       await this.checkDatesTranslation(language);
       await expect(this.destinationInput).toHaveAttribute(
         'placeholder',

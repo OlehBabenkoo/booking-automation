@@ -15,7 +15,7 @@ export class MobileSearchComponent extends SearchComponent {
   private readonly datesDoneButton = this.page
     .getByRole('dialog')
     .filter({ has: this.page.getByTestId('searchbox-datepicker') })
-    .getByRole('button', { name: 'Done' }); // TODO: language-dependent locator, works only for English UI
+    .getByRole('button', { name: /^(Done|Готово)$/ });
   protected readonly occupancyContainer = this.root.getByRole('button', {
     name: /^(Select occupancy|Виберіть місткість)$/,
   });

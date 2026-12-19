@@ -122,14 +122,64 @@ export const SEARCHBOX_TRANSLATIONS = {
   }
 >;
 
+type CheckoutLayoutTexts = { progressSteps: string[]; nextStepButton: string };
+
+// The mobile checkout is a different page with its own texts for the progress steps and the button.
+// On mobile only the current step is labelled on screen (the others are just numbered circles), so only it is listed
 export const CHECKOUT_TRANSLATIONS = {
   'en-us': {
     userDetailsHeading: 'Enter your details',
+    desktop: {
+      progressSteps: ['Your selection', 'Your details', 'Finish booking'],
+      nextStepButton: 'Next: Final details',
+    },
+    mobile: {
+      progressSteps: ['Guest details'],
+      nextStepButton: 'To final step',
+    },
   },
   uk: {
     userDetailsHeading: 'Введіть свої дані',
+    desktop: {
+      progressSteps: ['Ваш вибір', 'Ваші дані', 'Завершення бронювання'],
+      nextStepButton: 'Далі: останні дані',
+    },
+    mobile: {
+      progressSteps: ['Дані гостя'],
+      nextStepButton: 'Перейти до завершального кроку',
+    },
   },
   'en-gb': {
     userDetailsHeading: 'Enter your details',
+    desktop: {
+      progressSteps: ['Your selection', 'Your details', 'Finish booking'],
+      nextStepButton: 'Next: Final details',
+    },
+    mobile: {
+      progressSteps: ['Guest details'],
+      nextStepButton: 'To final step',
+    },
   },
-} satisfies Record<Language, { userDetailsHeading: string }>;
+} satisfies Record<
+  Language,
+  { userDetailsHeading: string; desktop: CheckoutLayoutTexts; mobile: CheckoutLayoutTexts }
+>;
+
+export const SEARCH_RESULTS_TRANSLATIONS = {
+  'en-us': {
+    lvivHeading: /^Lviv: [\d,]+ properties found$/,
+    lvivDestination: 'Lviv',
+    lvivOccupancy: '2 adults · 0 children · 1 room',
+  },
+  uk: {
+    // Booking declines the noun by the number: "2 124 помешкання", "727 помешкань"
+    lvivHeading: /^Львів: знайдено [\d ]+ помешкан(ня|ь)$/,
+    lvivDestination: 'Львів',
+    lvivOccupancy: '2 дорослих · 0 дітей · 1 номер',
+  },
+  'en-gb': {
+    lvivHeading: /^Lviv: [\d,]+ properties found$/,
+    lvivDestination: 'Lviv',
+    lvivOccupancy: '2 adults · 0 children · 1 room',
+  },
+} satisfies Record<Language, { lvivHeading: RegExp; lvivDestination: string; lvivOccupancy: string }>;

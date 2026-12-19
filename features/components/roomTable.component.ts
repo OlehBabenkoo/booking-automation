@@ -1,11 +1,12 @@
 import { expect, Page, test } from '@playwright/test';
+import { CheckoutPage } from '../pages/checkout.page';
 import { BaseComponent } from './common/base.component';
 
 export class RoomTableComponent extends BaseComponent {
   private readonly selectRoomDropdown = this.root.getByTestId('select-room-trigger');
-  // The text depends on the page variant ("I'll reserve" / "Reserve"), so it's matched loosely.
-  // Clicked only on English pages; add to CHECKOUT_TRANSLATIONS if needed in other languages
-  private readonly reserveButton = this.root.getByRole('button', { name: /reserve/i });
+  // The text depends on the page variant (A/B test): "I'll reserve" / "Reserve", in Ukrainian "Я забронюю" / "Забронювати",
+  // so it's matched loosely. Add other languages here when tests need them
+  private readonly reserveButton = this.root.getByRole('button', { name: /reserve|я забронюю|забронювати/i });
   private readonly tableHeader = this.root.getByRole('row').first();
   // Header texts differ by region (e.g. "Choose" / "Rooms number"), so columns are found by position
   private readonly propertyTypeColumn = this.tableHeader.getByRole('columnheader').first();
@@ -29,14 +30,32 @@ export class RoomTableComponent extends BaseComponent {
     .filter({ visible: true })
     .first();
 
-  constructor(page: Page) {
-    super(page.locator('#hprt-form'));
+  // On mobile there is no rooms table: rooms are cards, a room is selected by its "Reserve" button,
+  // which then shows "Next step" to go to checkout. "Reserve" is matched in English and Ukrainian (see reserveButton)
+  private readonly firstRoomCard = this.root.getByTestId('room-card').first();
+  // A room card can have several rates, each with its own "Reserve" button, so the first rate is taken
+  private readonly firstRoomCardReserveButton = this.firstRoomCard
+    .getByRole('button', { name: /^(Reserve|Забронювати)$/ })
+    .first();
+  private readonly firstRoomCardRate = this.firstRoomCard.getByRole('radio').first();
+  private readonly nextStepButton = this.firstRoomCard.getByTestId('next-step-button');
+
+  constructor(
+    page: Page,
+    private readonly isMobile: boolean,
+  ) {
+    super(page.locator(isMobile ? '#bookForm' : '#hprt-form'));
   }
 
-  async selectFirstRoom(count = 1): Promise<void> {
-    await test.step(`Select ${count} room(s) of the first room type`, async () => {
-      await this.selectRoomDropdown.first().selectOption({ value: String(count) });
-      await expect(this.selectRoomDropdown.first()).toHaveValue(String(count));
+  async selectFirstRoom(): Promise<void> {
+    await test.step('Select a room of the first room type', async () => {
+      if (this.isMobile) {
+        await this.firstRoomCardReserveButton.click();
+        await expect(this.firstRoomCardRate).toBeChecked();
+      } else {
+        await this.selectRoomDropdown.first().selectOption({ value: '1' });
+        await expect(this.selectRoomDropdown.first()).toHaveValue('1');
+      }
     });
   }
 
@@ -46,9 +65,15 @@ export class RoomTableComponent extends BaseComponent {
     });
   }
 
-  async clickFirstReserveButton(): Promise<void> {
-    await test.step('Click the first "I\'ll reserve" button', async () => {
-      await this.reserveButton.first().click();
+  async proceedToCheckout(): Promise<CheckoutPage> {
+    return test.step('Proceed to checkout', async () => {
+      if (this.isMobile) {
+        await this.nextStepButton.click();
+      } else {
+        await this.reserveButton.first().click();
+      }
+      await this.page.waitForURL(/\/book\.html/);
+      return new CheckoutPage(this.page, this.isMobile);
     });
   }
 

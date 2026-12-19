@@ -12,16 +12,13 @@ import { PropertyNavComponent } from '../components/propertyNav.component';
 import { ReviewsModalComponent } from '../components/reviewsModal.component';
 import { ReviewsSectionComponent } from '../components/reviewsSection.component';
 import { RoomTableComponent } from '../components/roomTable.component';
-import { UserDetailsComponent } from '../components/userDetails.component';
 
 export class AccommodationPage {
   // Opens in a new tab on desktop (same tab on mobile), so fixture components (bound to the main tab) can't be used here;
   // components are created from the page passed in.
-  // Checkout opens in this same tab, so its components (userDetails) live here too.
   readonly header: HeaderComponent;
   readonly languageSelectionModal: LanguageSelectionModal;
   readonly roomTable: RoomTableComponent;
-  readonly userDetails: UserDetailsComponent;
   readonly photoGallery: PhotoGalleryComponent;
   readonly galleryModal: GalleryModalComponent;
   readonly propertyNav: PropertyNavComponent;
@@ -38,8 +35,7 @@ export class AccommodationPage {
   ) {
     this.header = isMobile ? new MobileHeaderComponent(page) : new DesktopHeaderComponent(page);
     this.languageSelectionModal = new LanguageSelectionModal(page, isMobile);
-    this.roomTable = new RoomTableComponent(page);
-    this.userDetails = new UserDetailsComponent(page);
+    this.roomTable = new RoomTableComponent(page, isMobile);
     this.galleryModal = new GalleryModalComponent(page);
     this.photoGallery = new PhotoGalleryComponent(page, isMobile, this.galleryModal);
     this.propertyNav = new PropertyNavComponent(page);

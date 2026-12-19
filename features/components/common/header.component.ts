@@ -22,6 +22,8 @@ export abstract class HeaderComponent extends BaseComponent {
 
   /** Makes the language picker button reachable (e.g. opens the burger menu on mobile). */
   protected abstract revealLanguagePicker(): Promise<void>;
+  /** Puts the header back after revealLanguagePicker (e.g. closes the burger menu on mobile). */
+  protected abstract hideLanguagePicker(): Promise<void>;
 
   async checkMenubarTranslations(language: Language): Promise<void> {
     await test.step(`Verify the menu bar elements are translated into ${language}`, async () => {
@@ -48,6 +50,7 @@ export abstract class HeaderComponent extends BaseComponent {
         'aria-label',
         HEADER_TRANSLATIONS[language].headerLabel,
       );
+      await this.hideLanguagePicker();
     });
   }
 
