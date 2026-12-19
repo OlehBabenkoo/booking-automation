@@ -47,7 +47,10 @@ export class SearchResultsPage {
   }
 
   async checkUrl(expectedUrl: string): Promise<void> {
-    await expect(this.page.url()).toContain(expectedUrl);
+    await test.step(`Verify Search Results page URL contains "${expectedUrl}"`, async () => {
+      // Called right after a click that navigates: page.url() alone is read once, before a slow (WebKit) navigation ends
+      await expect.poll(() => this.page.url()).toContain(expectedUrl);
+    });
   }
 
   public async verifyHeading(value: RegExp): Promise<void> {

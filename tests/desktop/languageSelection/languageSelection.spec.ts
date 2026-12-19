@@ -141,6 +141,8 @@ test.describe('Language Selector', {
     propertyCardComponent,
     homePage,
   }) => {
+    // The flow goes through 4 pages and a language change (reloads the page); in WebKit it takes ~76s, more than the 70s project timeout
+    test.setTimeout(120_000);
     const { destinationText, destination, checkIn, checkOut, occupancy } = getLvivSearch();
 
     await test.step('1. Click the language selector button in the header and click "Українська" in the "All languages" group.', async () => {
