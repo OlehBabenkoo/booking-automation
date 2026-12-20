@@ -4,6 +4,7 @@ import { HeaderComponent } from './header.component';
 export class MobileHeaderComponent extends HeaderComponent {
   private readonly burgerMenuButton = this.root.getByTestId('header-mobile-menu-button');
   private readonly burgerMenu = this.page.getByTestId('header-mobile-menu-modal');
+  private readonly closeBurgerMenuButton = this.burgerMenu.getByTestId('header-mobile-menu-modal-close');
   protected readonly languagePickerButton = this.burgerMenu.getByTestId(
     'header-mobile-menu-language-picker-menu-item',
   );
@@ -13,6 +14,12 @@ export class MobileHeaderComponent extends HeaderComponent {
   protected async revealLanguagePicker(): Promise<void> {
     if (!(await this.burgerMenu.isVisible())) {
       await this.openBurgerMenu();
+    }
+  }
+
+  protected async hideLanguagePicker(): Promise<void> {
+    if (await this.burgerMenu.isVisible()) {
+      await this.closeBurgerMenu();
     }
   }
 
@@ -26,6 +33,22 @@ export class MobileHeaderComponent extends HeaderComponent {
         }
         await expect(this.burgerMenu).toBeVisible({ timeout: 5_000 });
       }).toPass({ timeout: 20_000 });
+    });
+  }
+
+  async closeBurgerMenu(): Promise<void> {
+    await test.step('Close the burger menu', async () => {
+      await this.closeBurgerMenuButton.click();
+      const isClosedByClick = await this.burgerMenu
+        .waitFor({ state: 'hidden', timeout: 5_000 })
+        .then(() => true)
+        .catch(() => false);
+      // In CI (WebKit, US region, with Google sign-in popup on the page) the menu can ignore clicks on its close button
+      // after the language modal was closed, even repeated ones. Escape still closes it, like for a keyboard user
+      if (!isClosedByClick) {
+        await this.page.keyboard.press('Escape');
+      }
+      await expect(this.burgerMenu).toBeHidden();
     });
   }
 }

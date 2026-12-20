@@ -1,4 +1,4 @@
-import { expect, Page } from '@playwright/test';
+import { expect, Page, test } from '@playwright/test';
 import { DiscountOfferModal } from '@features/components';
 
 export abstract class BasePage {
@@ -25,6 +25,9 @@ export abstract class BasePage {
   }
 
   async checkUrl(expectedUrl: string): Promise<void> {
-    await expect(this.page.url()).toContain(expectedUrl);
+    await test.step(`Verify page URL contains "${expectedUrl}"`, async () => {
+      // Called right after a click that navigates: page.url() alone is read once, before a slow (WebKit) navigation ends
+      await expect.poll(() => this.page.url()).toContain(expectedUrl);
+    });
   }
 }
