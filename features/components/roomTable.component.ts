@@ -53,6 +53,9 @@ export class RoomTableComponent extends BaseComponent {
         await this.firstRoomCardReserveButton.click();
         await expect(this.firstRoomCardRate).toBeChecked();
       } else {
+        // Right after a language change the page is still loading; when its scripts finish they reset the selection
+        // and "Reserve" then shows "Select your accommodation" instead of going to checkout (seen in CI on WebKit)
+        await this.page.waitForLoadState('load');
         await this.selectRoomDropdown.first().selectOption({ value: '1' });
         await expect(this.selectRoomDropdown.first()).toHaveValue('1');
       }

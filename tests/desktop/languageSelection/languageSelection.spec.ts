@@ -83,6 +83,9 @@ test.describe('Language Selector', {
     searchResultsPage,
     propertyCardComponent,
   }) => {
+    // The flow goes through 4 pages with 3 language changes (each reloads the page); in WebKit in CI it took ~70s,
+    // the whole safari project timeout
+    test.setTimeout(180_000);
     const { destinationText, destination, checkIn, checkOut, occupancy } = getLvivSearch();
 
     await test.step('Precondition: open the Search Results page for Lviv', async () => {

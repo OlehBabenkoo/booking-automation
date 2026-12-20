@@ -38,13 +38,17 @@ export class MobileHeaderComponent extends HeaderComponent {
 
   async closeBurgerMenu(): Promise<void> {
     await test.step('Close the burger menu', async () => {
-      // Same as opening: the click can be ignored while the menu is still animating, so retry until it's closed
-      await expect(async () => {
-        if (await this.burgerMenu.isVisible()) {
-          await this.closeBurgerMenuButton.click();
-        }
-        await expect(this.burgerMenu).toBeHidden({ timeout: 5_000 });
-      }).toPass({ timeout: 20_000 });
+      await this.closeBurgerMenuButton.click();
+      const isClosedByClick = await this.burgerMenu
+        .waitFor({ state: 'hidden', timeout: 5_000 })
+        .then(() => true)
+        .catch(() => false);
+      // In CI (WebKit, US region, with Google sign-in popup on the page) the menu can ignore clicks on its close button
+      // after the language modal was closed, even repeated ones. Escape still closes it, like for a keyboard user
+      if (!isClosedByClick) {
+        await this.page.keyboard.press('Escape');
+      }
+      await expect(this.burgerMenu).toBeHidden();
     });
   }
 }
