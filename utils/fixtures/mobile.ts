@@ -5,6 +5,7 @@ import { pageTest } from './pageFixture';
 import { promoFixture } from './promoFixture';
 
 type MobileComponentFixture = {
+  currencySelectionModal: components.CurrencySelectionModal;
   headerComponent: components.MobileHeaderComponent;
   languageSelectionModal: components.LanguageSelectionModal;
   searchComponent: components.MobileSearchComponent;
@@ -12,6 +13,10 @@ type MobileComponentFixture = {
 };
 
 const mobileComponentTest = base.extend<MobileComponentFixture>({
+  currencySelectionModal: async ({ page }, use) => {
+    await use(new components.CurrencySelectionModal(page, true));
+  },
+
   headerComponent: async ({ page }, use) => {
     await use(new components.MobileHeaderComponent(page));
   },

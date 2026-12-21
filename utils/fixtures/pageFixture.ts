@@ -15,8 +15,8 @@ export const pageTest = base.extend<PageTestFixture>({
     await use(new pages.HomePage(page, isMobile));
   },
 
-  searchResultsPage: async ({ page }, use) => {
-    await use(new pages.SearchResultsPage(page));
+  searchResultsPage: async ({ page, isMobile }, use) => {
+    await use(new pages.SearchResultsPage(page, isMobile));
   },
 
   accommodationPage: async ({ page, isMobile }, use) => {
