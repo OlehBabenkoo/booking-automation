@@ -1,4 +1,14 @@
-import { daysFromToday, nightsBetween, toDayMonthRangeSource } from '@utils/dates';
+import {
+  daysFromToday,
+  earlierDaysOfMonth,
+  earliestCheckInDate,
+  isSameMonth,
+  type MonthOption,
+  monthOption,
+  monthTitle,
+  nightsBetween,
+  toDayMonthRangeSource,
+} from '@utils/dates';
 
 export type Occupancy = {
   adults: number;
@@ -69,3 +79,71 @@ export const toSearchParams = ({ checkIn, checkOut, occupancy }: SearchData): Re
   group_children: String(occupancy.children),
   no_rooms: String(occupancy.rooms),
 });
+
+export const getPastDatesData = () => {
+  const today = daysFromToday(0);
+  const earliestDate = earliestCheckInDate();
+  const pastDays = earlierDaysOfMonth(today).filter(({ iso }) => iso < earliestDate.iso);
+
+  return {
+    today,
+    pastDays,
+    pastDate: pastDays.at(0),
+    previousMonthShown: !isSameMonth(earliestDate, today),
+    months: [monthTitle(0), monthTitle(1)],
+  };
+};
+
+export const FLEXIBLE_DATES_TEXTS = {
+  stayTitle: 'How long do you want to stay?',
+  stayOptions: ['A weekend', 'A week', 'A month', 'Other'],
+  monthsTitle: 'When do you want to go?',
+  monthsHint: 'Select up to 3 months',
+} as const;
+
+export type StayLength = (typeof FLEXIBLE_DATES_TEXTS.stayOptions)[number];
+
+export type CustomStay = { nights: number; checkInDay: string };
+
+export type FlexibleStay = { stay: StayLength; custom?: CustomStay; datesText: string };
+
+const formatMonths = (months: MonthOption[]): string => months.map(({ short }) => short).join(', ');
+
+export const getFlexibleSearch = () => {
+  const months = [monthOption(0), monthOption(1), monthOption(2)];
+  const monthsText = formatMonths(months);
+  const { destination, occupancy } = getLvivSearch();
+
+  return {
+    destination,
+    adults: pluralize(occupancy.adults, OCCUPANCY_FORMS.adults),
+    months,
+    extraMonth: monthOption(3),
+    stays: [
+      { stay: 'A weekend', datesText: `A weekend in ${monthsText} (1 night)` },
+      { stay: 'A week', datesText: `A week in ${monthsText} (5 nights)` },
+      { stay: 'A month', datesText: `A month in ${monthsText} (28 nights)` },
+      {
+        stay: 'Other',
+        custom: { nights: 3, checkInDay: 'From Friday' },
+        datesText: `3 nights in ${monthsText}`,
+      },
+    ] satisfies FlexibleStay[],
+  };
+};
+
+const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+export const toFlexibleSummaryPattern = (
+  destinationName: string,
+  datesText: string,
+  adults: string,
+): RegExp => new RegExp(`^${destinationName}\\s*${escapeRegExp(datesText)}\\s*·\\s*${adults}$`);
+
+export const OCCUPANCY_LIMITS = {
+  adults: { min: 1, max: 30 },
+  children: { min: 0, max: 10 },
+  rooms: { min: 1, max: 30 },
+} as const satisfies Record<keyof Occupancy, { min: number; max: number }>;
+
+export const DEFAULT_OCCUPANCY = { adults: 2, children: 0, rooms: 1 } as const satisfies Occupancy;
