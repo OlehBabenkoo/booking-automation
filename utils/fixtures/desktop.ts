@@ -9,6 +9,7 @@ type DesktopComponentFixture = {
   heroBannerComponent: components.HeroBannerComponent;
   languageSelectionModal: components.LanguageSelectionModal;
   searchComponent: components.DesktopSearchComponent;
+  propertyCardComponent: components.PropertyCardComponent;
 };
 
 const desktopComponentTest = base.extend<DesktopComponentFixture>({
@@ -30,6 +31,10 @@ const desktopComponentTest = base.extend<DesktopComponentFixture>({
 
   searchComponent: async ({ page }, use) => {
     await use(new components.DesktopSearchComponent(page));
+  },
+
+  propertyCardComponent: async ({ page }, use) => {
+    await use(new components.PropertyCardComponent(page, false));
   },
 });
 

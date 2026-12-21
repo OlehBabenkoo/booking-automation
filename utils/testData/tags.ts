@@ -8,6 +8,7 @@ export const TAG = {
     search: '@search',
     language: '@language',
     currency: '@currency',
+    accommodation: '@accommodation',
     signIn: '@signin',
   },
   owner: {

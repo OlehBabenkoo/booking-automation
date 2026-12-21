@@ -121,3 +121,15 @@ export const SEARCHBOX_TRANSLATIONS = {
     searchButtonText: string;
   }
 >;
+
+export const CHECKOUT_TRANSLATIONS = {
+  'en-us': {
+    userDetailsHeading: 'Enter your details',
+  },
+  uk: {
+    userDetailsHeading: 'Введіть свої дані',
+  },
+  'en-gb': {
+    userDetailsHeading: 'Enter your details',
+  },
+} satisfies Record<Language, { userDetailsHeading: string }>;
